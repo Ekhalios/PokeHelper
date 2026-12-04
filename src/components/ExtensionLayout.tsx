@@ -1,0 +1,291 @@
+import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react';
+import type { FeedState } from '../hooks/useExtensionFeed';
+import { koLabel, type DamageResult } from '../lib/damage';
+import type { DefenseSummary } from '../lib/defense';
+import { formatMult } from '../lib/format';
+import type { AttackView, MatchupView, SideView } from '../lib/matchup';
+import type { MatchupAction, MatchupState, Side, SideKey } from '../lib/matchupState';
+import type { SearchEntry } from '../lib/search';
+import { typeColors } from '../lib/theme';
+import { STAT_KEYS, STAT_SHORT, TYPE_INFO } from '../lib/typeInfo';
+import type { GameData, TeraType } from '../lib/types';
+import { CategoryIcon } from './CategoryIcon';
+import { SearchPalette } from './SearchPalette';
+import { Sprite } from './Sprite';
+import { Info } from './Tooltip';
+import { TypeBadge } from './TypeBadge';
+
+const STATUS_FR: Record<string, string> = { brn: 'Brûlé', par: 'Paralysé', psn: 'Empoisonné', tox: 'Gr. empoisonné', slp: 'Endormi', frz: 'Gelé' };
+const BOOST_FR: Record<string, string> = { atk: 'Atq', def: 'Déf', spa: 'AtqS', spd: 'DéfS', spe: 'Vit' };
+const pct = (n: number) => String(n).replace('.', ',');
+
+/**
+ * Réduit le contenu (transform: scale) pour qu'il tienne dans la hauteur du panneau.
+ * La hauteur naturelle reste mesurable car transform ne change pas la mise en page.
+ */
+function useFitToHeight() {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState({ scale: 1, height: 0 });
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const h = el.offsetHeight;
+      if (!h) return;
+      const scale = Math.min(1, Math.max(0.6, (window.innerHeight - 4) / h));
+      setFit((prev) => (Math.abs(prev.scale - scale) > 0.005 || Math.abs(prev.height - h) > 1 ? { scale, height: h } : prev));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    window.addEventListener('resize', measure);
+    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+  }, []);
+  return { ref, ...fit };
+}
+
+function Status({ feed }: { feed: FeedState | null }) {
+  if (!feed || feed.status === 'waiting') return <span className="x-status waiting" title="En attente d'un combat Showdown"><i />En attente</span>;
+  if (feed.status === 'error') return <span className="x-status error" title="Lecture du combat impossible : Showdown a peut-être changé"><i />Lecture impossible</span>;
+  return <span className="x-status on"><i />Tour {Math.max(0, feed.snapshot.turn)}</span>;
+}
+
+function CompactSide({ sideKey, side, view, data, dispatch, onOpen }: {
+  sideKey: SideKey; side: Side; view: SideView; data: GameData; dispatch: Dispatch<MatchupAction>; onOpen: (id: string) => void;
+}) {
+  const [c1, c2] = typeColors(view.defTypes.length ? view.defTypes : view.baseTypes);
+  const style = { '--c1': c1, '--c2': c2 } as CSSProperties;
+  const p = view.pokemon;
+  const label = sideKey === 'me' ? 'Moi' : 'Adversaire';
+  if (!p || !view.set) {
+    return (
+      <section className={`x-side x-${sideKey}`} aria-label={label} style={style}>
+        <span className="x-label">{label}</span>
+        <p className="x-empty">{side.live?.unknownSpecies ? `Non reconnu : ${side.live.unknownSpecies}` : 'En attente…'}</p>
+      </section>
+    );
+  }
+  const live = side.live;
+  const hp = live?.hpPercent ?? 100;
+  const itemIds = live?.item ? [live.item] : view.set.items;
+  const abilities = live && view.activeAbility ? [view.activeAbility] : view.possibleAbilities;
+  const setTera = (t: TeraType) => dispatch({ type: 'setTera', side: sideKey, tera: side.tera === t ? null : t });
+  return (
+    <section className={`x-side x-${sideKey}`} aria-label={label} style={style}>
+      <div className="x-top">
+        <div className="x-stage"><Sprite key={p.id} className="x-sprite" src={sideKey === 'me' ? p.spriteBack : p.sprite} fallback={p.spriteStatic} /></div>
+        <div className="x-id">
+          <button type="button" className="x-name" onClick={() => onOpen(p.id)} title="Ouvrir la fiche">{p.name}</button>
+          <span className="x-lvl">N.{view.set.level}{view.set.estimated ? ' · estimation' : ''}</span>
+          <div className={`x-hp ${hp > 50 ? 'ok' : hp > 20 ? 'mid' : 'low'}`}><span><i style={{ width: `${hp}%` }} /></span><b>{pct(hp)} %</b></div>
+        </div>
+      </div>
+      <div className="x-types">
+        {p.types.map((t) => <TypeBadge key={t} type={t} small active={side.tera && side.tera !== 'Stellar' ? false : undefined} />)}
+        {side.tera && <><span className="x-arrow">→</span><TypeBadge type={side.tera} small active /></>}
+        {live?.status && <span className={`cond st-${live.status}`}>{STATUS_FR[live.status] ?? live.status}</span>}
+        {live && Object.entries(live.boosts).map(([k, n]) => (
+          <span key={k} className={`cond ${n! > 0 ? 'up' : 'down'}`}>{n! > 0 ? '+' : ''}{n} {BOOST_FR[k] ?? k}</span>
+        ))}
+      </div>
+      <div className="x-line">
+        <span className="x-k">Talent</span>
+        {abilities.map((a) => (
+          <button key={a} type="button" className={`x-chip${view.activeAbility === a ? ' active' : ''}`} onClick={() => dispatch({ type: 'toggleAbility', side: sideKey, abilityId: a })}>
+            <Info kind="ability" id={a} pinOnClick={false}>{data.abilities[a]?.name ?? a}</Info>{view.warnAbilities.includes(a) && <span className="warn">⚠</span>}
+          </button>
+        ))}
+      </div>
+      {itemIds.length > 0 && (
+        <div className="x-line">
+          <span className="x-k">Objet</span>
+          {itemIds.map((i) => <span key={i} className={`x-chip${live?.item ? ' active' : ''}`}><Info kind="item" id={i}>{data.items[i]?.name ?? i}</Info></span>)}
+        </div>
+      )}
+      {view.stats && (
+        <div className="x-stats" aria-label={`Stats au niveau ${view.set.level}`}>
+          {STAT_KEYS.map((k) => (
+            <span key={k} className={`x-stat${k === 'spe' ? ' spe' : ''}`} title={`${STAT_SHORT[k]} de base : ${p.baseStats[k]}`}>
+              <span className="x-stat-k">{STAT_SHORT[k]}</span>
+              <b>{view.stats![k]}</b>
+              <i style={{ width: `${Math.min(100, (p.baseStats[k] / 180) * 100)}%` }} />
+            </span>
+          ))}
+        </div>
+      )}
+      {!side.tera && view.set.teraTypes.length > 0 && (
+        <div className="x-line">
+          <span className="x-k">Téra</span>
+          {view.set.teraTypes.map((t) => <TypeBadge key={t} type={t} small onClick={() => setTera(t)} />)}
+        </div>
+      )}
+    </section>
+  );
+}
+
+function Dmg({ damage }: { damage: DamageResult | null | undefined }) {
+  if (damage === undefined) return <span className="x-dmg" />;
+  if (!damage || damage.maxPct === 0) return <span className="x-dmg muted">—</span>;
+  const ko = koLabel(damage);
+  const title = damage.details.length ? damage.details.map((d) => `${d.label} : ${pct(d.minPct)}–${pct(d.maxPct)} %`).join('\n') : undefined;
+  return (
+    <span className="x-dmg" title={title}>
+      <b>{pct(Math.round(damage.minPct))}–{pct(Math.round(damage.maxPct))}%</b>
+      {ko && <em className={`ko ${damage.koHits === 1 ? 'ko-1' : damage.koHits === 2 ? 'ko-2' : 'ko-n'}`}>{ko.replace('KO en ', 'KO ').replace('KO possible', 'KO?')}</em>}
+    </span>
+  );
+}
+
+function multClass(m: number): string {
+  if (m === 0) return 'm0';
+  if (m >= 4) return 'm-x4';
+  if (m > 1) return 'm-high';
+  if (m < 1) return 'm-low';
+  return 'm1';
+}
+
+function CompactMoves({ title, attack, data, onlyIds, statusAsRows, note }: {
+  title: ReactNode; attack: AttackView | null; data: GameData; onlyIds?: string[]; statusAsRows: boolean; note?: string;
+}) {
+  if (!attack) return null;
+  const keep = (id: string) => !onlyIds || !onlyIds.length || onlyIds.includes(id);
+  const damaging = attack.damaging.filter((l) => keep(l.moveId));
+  const status = attack.status.filter(keep);
+  return (
+    <section className="x-panel" aria-label={typeof title === 'string' ? title : undefined}>
+      <h3>{title}</h3>
+      <ol className="x-moves">
+        {damaging.map((l, i) => {
+          const mv = data.moves[l.moveId];
+          return (
+            <li key={l.moveId} className={`x-move ${multClass(l.multiplier)}`} style={{ '--t': TYPE_INFO[mv.type].color, animationDelay: `${i * 25}ms` } as CSSProperties}>
+              <span className="x-mname"><Info kind="move" id={l.moveId}>{mv.name}</Info></span>
+              <span className="x-tdot" title={TYPE_INFO[mv.type].name} />
+              <CategoryIcon category={mv.category} />
+              <Dmg damage={l.damage} />
+              <span className="x-mult">{formatMult(l.multiplier)}</span>
+            </li>
+          );
+        })}
+        {statusAsRows && status.map((id) => {
+          const mv = data.moves[id];
+          return (
+            <li key={id} className="x-move m-status" style={{ '--t': TYPE_INFO[mv.type].color } as CSSProperties}>
+              <span className="x-mname"><Info kind="move" id={id}>{mv.name}</Info>{mv.effects[0] && <small>{mv.effects[0]}</small>}</span>
+              <span className="x-tdot" title={TYPE_INFO[mv.type].name} />
+              <CategoryIcon category={mv.category} />
+              <span className="x-dmg muted">statut</span>
+              <span className="x-mult" />
+            </li>
+          );
+        })}
+      </ol>
+      {!statusAsRows && status.length > 0 && (
+        <p className="x-status-moves">Statut : {status.map((id, i) => <span key={id}>{i > 0 && ', '}<Info kind="move" id={id}>{data.moves[id].name}</Info></span>)}</p>
+      )}
+      {note && <p className="x-note">{note}</p>}
+    </section>
+  );
+}
+
+function Tiles({ items, kind }: { items: { type: keyof typeof TYPE_INFO; mult: number }[]; kind: string }) {
+  if (!items.length) return <span className="muted">—</span>;
+  return (
+    <>
+      {items.map((w) => (
+        <span key={w.type} className={`x-tile ${kind}${w.mult >= 4 ? ' x4' : ''}`} style={{ '--t': TYPE_INFO[w.type].color } as CSSProperties} aria-label={`${TYPE_INFO[w.type].name} ${formatMult(w.mult)}`}>
+          {TYPE_INFO[w.type].name}{kind !== 'immune' && <b>{formatMult(w.mult)}</b>}
+        </span>
+      ))}
+    </>
+  );
+}
+
+function CompactDefense({ title, summary }: { title: string; summary: DefenseSummary | null }) {
+  return (
+    <section className="x-panel x-def" aria-label={title}>
+      <h3>{title}</h3>
+      {!summary ? <span className="muted">—</span> : (
+        <>
+          <div className="x-def-row"><span className="x-k weak">Faible</span><div><Tiles items={summary.weak} kind="weak" /></div></div>
+          <div className="x-def-row"><span className="x-k resist">Résiste</span><div><Tiles items={summary.resist} kind="resist" /></div></div>
+          <div className="x-def-row"><span className="x-k immune">Immun.</span><div><Tiles items={summary.immune.map((t) => ({ type: t, mult: 0 }))} kind="immune" /></div></div>
+        </>
+      )}
+    </section>
+  );
+}
+
+interface Props {
+  data: GameData;
+  state: MatchupState;
+  view: MatchupView;
+  feed: FeedState | null;
+  index: SearchEntry[];
+  dispatch: Dispatch<MatchupAction>;
+  onOpen: (id: string) => void;
+}
+
+/** Mise en page compacte du panneau de l'extension : tout tient sans défiler. */
+export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOpen }: Props) {
+  const { ref, scale, height } = useFitToHeight();
+  const meName = view.me.pokemon?.name ?? 'Toi';
+  const themName = view.them.pokemon?.name ?? "L'adversaire";
+  const speed = view.speed;
+  const field = feed?.status === 'battle' ? feed.snapshot.field : null;
+  const fieldExtras = field ? [field.weather && 'météo', field.terrain && 'terrain', field.screens && 'écrans'].filter(Boolean) : [];
+  const verdict = !speed ? null
+    : speed.result === 'faster' ? `${meName} attaque en premier`
+      : speed.result === 'slower' ? `${themName} attaque en premier` : 'Égalité de vitesse : 50/50';
+
+  return (
+    <div className="x-fit">
+    <div className="x-sizer" style={scale < 1 ? { height: height * scale } : undefined}>
+    <div
+      className="x-root"
+      ref={ref}
+      style={scale < 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: `${100 / scale}%` } : undefined}
+    >
+      <header className="x-bar">
+        <Status feed={feed} />
+        <SearchPalette index={index} onAssign={(id, side) => dispatch({ type: 'assign', side, pokemonId: id })} onOpenPokemon={onOpen} />
+        <button type="button" className="icon-btn x-swap" title="Échanger les deux côtés" aria-label="Échanger les deux côtés" onClick={() => dispatch({ type: 'swap' })}>⇄</button>
+      </header>
+
+      <div className="x-sides">
+        <CompactSide sideKey="me" side={state.me} view={view.me} data={data} dispatch={dispatch} onOpen={onOpen} />
+        <CompactSide sideKey="them" side={state.them} view={view.them} data={data} dispatch={dispatch} onOpen={onOpen} />
+      </div>
+
+      {speed && (
+        <div className={`x-speed ${speed.result}`} role="status" aria-label={verdict ?? undefined}>
+          <b>⚡ {verdict}</b> <span>({speed.mine} contre {speed.theirs})</span>
+          {speed.notes.map((n) => <small key={n}>{n}</small>)}
+        </div>
+      )}
+      {fieldExtras.length > 0 && <p className="x-note warn">{fieldExtras.join(', ')} : non pris en compte dans les dégâts</p>}
+
+      <CompactMoves
+        title={<>Tes attaques <span>→ {view.them.pokemon ? themName : 'lui'}</span></>}
+        attack={view.myAttacks}
+        data={data}
+        onlyIds={state.me.pinned}
+        statusAsRows
+      />
+      <CompactMoves
+        title={<>Ses attaques possibles <span>→ toi{view.them.live?.revealedMoves.length ? ' · filtrées' : ''}</span></>}
+        attack={view.theirAttacks}
+        data={data}
+        statusAsRows={false}
+        note={view.them.set?.estimated ? 'Hors Random Battle : estimation.' : undefined}
+      />
+
+      <div className="x-defs">
+        <CompactDefense title="Ta défense" summary={view.me.defense} />
+        <CompactDefense title="Sa défense" summary={view.them.defense} />
+      </div>
+    </div>
+    </div>
+    </div>
+  );
+}

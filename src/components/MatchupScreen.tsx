@@ -7,6 +7,7 @@ import { snapshotToState } from '../lib/snapshot';
 import { typeColors } from '../lib/theme';
 import type { GameData } from '../lib/types';
 import { DefenseSummaryCard } from './DefenseSummary';
+import { ExtensionLayout } from './ExtensionLayout';
 import { MoveList } from './MoveList';
 import { PokemonCard } from './PokemonCard';
 import { PokemonPanel } from './PokemonPanel';
@@ -58,6 +59,9 @@ export function MatchupScreen({ data, storage, extension = isExtensionMode() }: 
   return (
     <div className={`app${extension ? ' in-extension' : ''}`} style={style}>
       <div className="backdrop" aria-hidden />
+      {extension ? (
+        <ExtensionLayout data={data} state={state} view={view} feed={feed} index={index} dispatch={dispatch} onOpen={setPanelId} />
+      ) : (<>
       {feed && <LiveBanner feed={feed} />}
       <header className="topbar">
         <div className="logo" aria-label="PokeHelper"><span className="logo-mark" aria-hidden /><span>Poke<b>Helper</b></span></div>
@@ -104,6 +108,7 @@ export function MatchupScreen({ data, storage, extension = isExtensionMode() }: 
         <DefenseSummaryCard title="Ta défense" summary={view.me.defense} warnNames={abilityNames(view.me.warnAbilities)} />
         <DefenseSummaryCard title="Sa défense" summary={view.them.defense} warnNames={abilityNames(view.them.warnAbilities)} />
       </section>
+      </>)}
 
       {panelId && (
         <PokemonPanel
