@@ -15,7 +15,7 @@ import { Sprite } from './Sprite';
 import { Info } from './Tooltip';
 import { TypeBadge, TypeIcon } from './TypeBadge';
 import { typeIcon } from '../lib/typeIcons';
-import type { TeamOption } from '../lib/team';
+import { assessView, type Assessment, type TeamOption } from '../lib/team';
 import { fieldChips } from '../lib/fieldLabels';
 
 const STATUS_FR: Record<string, string> = { brn: 'Brûlé', par: 'Paralysé', psn: 'Empoisonné', tox: 'Gr. empoisonné', slp: 'Endormi', frz: 'Gelé' };
@@ -251,8 +251,29 @@ function CompactDefense({ title, summary }: { title: string; summary: DefenseSum
 
 const VERDICT_FR = { good: 'Bon switch', ok: 'Moyen', bad: 'Risqué' } as const;
 
-function TeamBar({ data, team, previewIndex, onPreview, themName, activeName }: {
+const MATCHUP_FR = { good: 'Bon matchup', ok: 'Matchup moyen', bad: 'Mauvais matchup' } as const;
+const SHORT_FR = { good: 'Bon', ok: 'Moyen', bad: 'Risqué' } as const;
+const dmgText = (n: number) => (n >= 100 ? 'KO' : `${Math.round(n)} %`);
+
+/** Bilan du Pokémon affiché : dégâts max reçus / infligés et verdict du matchup. */
+function MatchupVerdict({ a, meName, themName, preview }: { a: Assessment; meName: string; themName: string; preview: boolean }) {
+  if (!a.verdict || a.taken === null || a.dealt === null) return null;
+  return (
+    <div className={`x-verdict v-${a.verdict}`} role="status" aria-label={`${MATCHUP_FR[a.verdict]} pour ${meName}`}>
+      <b className="x-verdict-tag">{preview ? `Si tu switches : ${VERDICT_FR[a.verdict]}` : MATCHUP_FR[a.verdict]}</b>
+      <span className="x-verdict-n" title={`Le pire coup de ${themName} sur ${meName}`}>
+        <i className="in">Reçoit</i> jusqu'à <b>{dmgText(a.taken)}</b>
+      </span>
+      <span className="x-verdict-n" title={`Le meilleur coup de ${meName} sur ${themName}`}>
+        <i className="out">Inflige</i> jusqu'à <b>{dmgText(a.dealt)}</b>
+      </span>
+    </div>
+  );
+}
+
+function TeamBar({ data, team, previewIndex, onPreview, themName, activeName, activeAssess }: {
   data: GameData; team: TeamOption[]; previewIndex: number | null; onPreview: (i: number) => void; themName: string; activeName: string;
+  activeAssess: Assessment | null;
 }) {
   return (
     <section className="x-panel x-team" aria-label="Ton équipe">
@@ -261,10 +282,12 @@ function TeamBar({ data, team, previewIndex, onPreview, themName, activeName }: 
         {previewIndex !== null && <em className="x-preview-note">Aperçu · clique à nouveau pour revenir à {activeName}</em>}
       </h3>
       <div className="x-mates">
-        {team.map((t) => {
+        {team.map((raw) => {
+          // Le Pokémon en jeu : bilan avec son état réel (boosts, objet révélé…).
+          const t = raw.mon.active && activeAssess ? { ...raw, ...activeAssess } : raw;
           const p = t.pokemonId ? data.pokemon[t.pokemonId] : null;
           const name = p?.name ?? t.mon.species;
-          const label = t.mon.fainted ? 'K.O.' : t.mon.active ? 'En jeu' : t.verdict ? VERDICT_FR[t.verdict] : '—';
+          const label = t.mon.fainted ? 'K.O.' : t.mon.active ? `En jeu${t.verdict ? ` · ${SHORT_FR[t.verdict]}` : ''}` : t.verdict ? VERDICT_FR[t.verdict] : '—';
           const cls = `x-mate v-${t.mon.fainted ? 'ko' : t.mon.active ? 'active' : t.verdict ?? 'none'}${previewIndex === t.index ? ' preview' : ''}`;
           return (
             <button
@@ -280,8 +303,8 @@ function TeamBar({ data, team, previewIndex, onPreview, themName, activeName }: 
               <span className="x-mate-name">{name}</span>
               <span className="x-mate-hp"><i style={{ width: `${t.mon.hpPercent}%` }} /></span>
               <span className="x-mate-v">{label}</span>
-              {!t.mon.active && !t.mon.fainted && t.taken !== null && t.dealt !== null && (
-                <small>−{t.taken >= 100 ? 'KO' : `${Math.round(t.taken)} %`} · +{t.dealt >= 100 ? 'KO' : `${Math.round(t.dealt)} %`}{t.faster ? ' · ⚡' : ''}</small>
+              {!t.mon.fainted && t.taken !== null && t.dealt !== null && (
+                <small>−{dmgText(t.taken)} · +{dmgText(t.dealt)}{t.faster ? ' · ⚡' : ''}</small>
               )}
             </button>
           );
@@ -311,6 +334,7 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
   const themName = view.them.pokemon?.name ?? "L'adversaire";
   const speed = view.speed;
   const chips = fieldChips(state.field);
+  const assess = assessView(view, state.me);
   const verdict = !speed ? null
     : speed.result === 'faster' ? `${meName} attaque en premier`
       : speed.result === 'slower' ? `${themName} attaque en premier` : 'Égalité de vitesse : 50/50';
@@ -339,8 +363,11 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
           data={data} team={team} previewIndex={previewIndex} onPreview={onPreview}
           themName={themName}
           activeName={(() => { const a = team.find((t) => t.mon.active); return a?.pokemonId ? data.pokemon[a.pokemonId].name : 'ton Pokémon'; })()}
+          activeAssess={previewIndex === null ? assess : null}
         />
       )}
+
+      <MatchupVerdict a={assess} meName={meName} themName={themName} preview={previewIndex !== null} />
 
       {speed && (
         <div className={`x-speed ${speed.result}`} role="status" aria-label={verdict ?? undefined}>

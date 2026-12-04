@@ -46,3 +46,22 @@ describe('evaluateTeam', () => {
     expect(res[0].verdict).toBeNull();
   });
 });
+
+describe('assessView', () => {
+  it('ne compte que mes vraies attaques dans les dégâts infligés', async () => {
+    const { computeMatchup } = await import('./matchup');
+    const state = snapshotToState(fixture, {
+      v: 1, roomId: 'r', turn: 1, format: '', field: { weather: '', terrain: '', screens: false },
+      me: { species: 'Corviknight', level: 80, hpPercent: 100, status: '', boosts: {}, terastallized: '', item: 'leftovers', ability: 'pressure', teraType: '', moves: ['roost', 'uturn'] },
+      them: { species: 'Garchomp', level: 74, hpPercent: 100, status: '', boosts: {}, terastallized: '', item: '', ability: '', revealedMoves: [] },
+    });
+    const { assessView } = await import('./team');
+    const view = computeMatchup(fixture, state);
+    const onlyUturn = assessView(view, state.me);
+    const allMoves = assessView(view, { ...state.me, pinned: [] });
+    expect(onlyUturn.dealt).toBeGreaterThan(0);
+    expect(onlyUturn.dealt!).toBeLessThanOrEqual(allMoves.dealt!);
+    expect(onlyUturn.verdict).not.toBeNull();
+    expect(assessView(view, state.me).taken).toBe(allMoves.taken);
+  });
+});
