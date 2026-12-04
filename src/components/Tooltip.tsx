@@ -1,4 +1,5 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { TYPE_ABILITY_TEXT } from '../lib/abilityEffects';
 import { CATEGORY_FR } from '../lib/typeInfo';
 import type { GameData } from '../lib/types';
@@ -42,19 +43,57 @@ export function useTooltip() {
 
 interface InfoProps { kind: InfoRef['kind']; id: string; children: ReactNode; pinOnClick?: boolean; className?: string; }
 
+const TIP_WIDTH = 330;
+const TIP_MARGIN = 8;
+/** Hauteur estimée d'une infobulle, pour décider de l'afficher au-dessus si elle déborderait en bas. */
+const TIP_EST_HEIGHT = 240;
+
+type TipPos = { left: number; top?: number; bottom?: number };
+
+/** Position fixe sous l'élément (ou au-dessus s'il manque de place), recadrée dans la fenêtre. */
+export function tipPosition(rect: Pick<DOMRect, 'left' | 'top' | 'bottom'>, viewport: { width: number; height: number }): TipPos {
+  const left = Math.max(TIP_MARGIN, Math.min(rect.left, viewport.width - TIP_WIDTH - TIP_MARGIN));
+  if (rect.bottom + TIP_MARGIN + TIP_EST_HEIGHT > viewport.height && rect.top > viewport.height / 2) {
+    return { left, bottom: viewport.height - rect.top + TIP_MARGIN };
+  }
+  return { left, top: rect.bottom + TIP_MARGIN };
+}
+
 export function Info({ kind, id, children, pinOnClick = true, className }: InfoProps) {
   const { pinned, setPinned } = useCtx();
-  const [hover, setHover] = useState(false);
+  const ref = useRef<HTMLSpanElement>(null);
+  const [pos, setPos] = useState<TipPos | null>(null);
   const isPinned = pinned?.kind === kind && pinned.id === id;
+
+  useEffect(() => {
+    if (!pos) return;
+    const hide = () => setPos(null);
+    window.addEventListener('scroll', hide, true);
+    window.addEventListener('resize', hide);
+    return () => {
+      window.removeEventListener('scroll', hide, true);
+      window.removeEventListener('resize', hide);
+    };
+  }, [pos]);
+
+  function show() {
+    const rect = ref.current?.getBoundingClientRect();
+    if (rect) setPos(tipPosition(rect, { width: window.innerWidth, height: window.innerHeight }));
+  }
+
   return (
     <span
+      ref={ref}
       className={`info ${className ?? ''}`}
-      onMouseEnter={() => setHover(true)}
-      onMouseLeave={() => setHover(false)}
-      onClick={pinOnClick ? (e) => { e.stopPropagation(); setPinned(isPinned ? null : { kind, id }); } : undefined}
+      onMouseEnter={show}
+      onMouseLeave={() => setPos(null)}
+      onClick={pinOnClick ? (e) => { e.stopPropagation(); setPos(null); setPinned(isPinned ? null : { kind, id }); } : undefined}
     >
       {children}
-      {hover && !isPinned && <span className="tip"><InfoCard kind={kind} id={id} /></span>}
+      {pos && !isPinned && createPortal(
+        <span className={`tip${pos.bottom !== undefined ? ' above' : ''}`} style={pos}><InfoCard kind={kind} id={id} /></span>,
+        document.body,
+      )}
     </span>
   );
 }

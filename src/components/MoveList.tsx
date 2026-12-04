@@ -57,7 +57,6 @@ export function MoveList({ title, subtitle, attack, data, pinnable = false, pinn
                   className={`move ${multClass(multiplier)}${pinnable ? ' pinnable' : ''}${isPinned ? ' pinned' : ''}`}
                   style={style}
                   onClick={pinnable ? () => onTogglePin?.(moveId) : undefined}
-                  title={pinnable ? (isPinned ? 'Retirer de mes attaques' : 'Marquer comme une de mes attaques') : undefined}
                 >
                   <span className="move-name">
                     <Info kind="move" id={moveId} pinOnClick={!pinnable}>{mv.name}</Info>

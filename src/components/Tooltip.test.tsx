@@ -32,3 +32,11 @@ it('épingle au clic et ferme avec Échap', () => {
   fireEvent.keyDown(window, { key: 'Escape' });
   expect(screen.queryByText('Modifie le calcul des types')).toBeNull();
 });
+
+it('positionne l’infobulle dans la fenêtre', async () => {
+  const { tipPosition } = await import('./Tooltip');
+  const vp = { width: 1000, height: 800 };
+  expect(tipPosition({ left: 100, top: 100, bottom: 120 }, vp)).toEqual({ left: 100, top: 128 });
+  expect(tipPosition({ left: 900, top: 100, bottom: 120 }, vp)).toEqual({ left: 662, top: 128 });
+  expect(tipPosition({ left: 100, top: 700, bottom: 720 }, vp)).toEqual({ left: 100, bottom: 108 });
+});

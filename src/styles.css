@@ -254,8 +254,8 @@ button.chip:hover { border-color: var(--c1, #fff); transform: translateY(-1px); 
 
 /* ---------- infobulles ---------- */
 .info { position: relative; cursor: help; text-decoration: underline dotted color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; }
-.tip { position: absolute; z-index: 60; left: 0; top: calc(100% + 8px); width: 330px; cursor: default; animation: pop .16s var(--ease-out); transform-origin: top left; }
-.duel > :last-child .tip, .side-them .tip { left: auto; right: 0; transform-origin: top right; }
+.tip { position: fixed; z-index: 80; width: 330px; pointer-events: none; animation: pop .16s var(--ease-out); transform-origin: top left; }
+.tip.above { transform-origin: bottom left; }
 @keyframes pop { from { opacity: 0; transform: translateY(-4px) scale(.96); } }
 .info-card { display: block; background: rgba(22,25,37,.97); backdrop-filter: blur(16px); border: 1px solid var(--line-2); border-radius: 14px; padding: 11px 12px;
   box-shadow: 0 18px 50px rgba(0,0,0,.6); font-size: 13px; color: var(--text); font-weight: 400; text-align: left; text-decoration: none; white-space: normal; text-transform: none; letter-spacing: normal; }
