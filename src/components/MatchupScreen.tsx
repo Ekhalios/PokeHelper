@@ -82,6 +82,11 @@ export function MatchupScreen({ data, storage, extension = isExtensionMode() }: 
       )}
 
       <section className="duel">
+        <DefenseSummaryCard title="Ta défense" summary={view.me.defense} warnNames={abilityNames(view.me.warnAbilities)} />
+        <DefenseSummaryCard title="Sa défense" summary={view.them.defense} warnNames={abilityNames(view.them.warnAbilities)} />
+      </section>
+
+      <section className="duel">
         <MoveList
           title={`Tes attaques → sur ${view.them.pokemon ? themName : 'lui'}`}
           attack={view.myAttacks}
@@ -104,10 +109,6 @@ export function MatchupScreen({ data, storage, extension = isExtensionMode() }: 
         />
       </section>
 
-      <section className="duel">
-        <DefenseSummaryCard title="Ta défense" summary={view.me.defense} warnNames={abilityNames(view.me.warnAbilities)} />
-        <DefenseSummaryCard title="Sa défense" summary={view.them.defense} warnNames={abilityNames(view.them.warnAbilities)} />
-      </section>
       </>)}
 
       {panelId && (

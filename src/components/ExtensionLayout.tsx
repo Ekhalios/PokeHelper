@@ -13,7 +13,8 @@ import { CategoryIcon } from './CategoryIcon';
 import { SearchPalette } from './SearchPalette';
 import { Sprite } from './Sprite';
 import { Info } from './Tooltip';
-import { TypeBadge } from './TypeBadge';
+import { TypeBadge, TypeIcon } from './TypeBadge';
+import { typeIcon } from '../lib/typeIcons';
 
 const STATUS_FR: Record<string, string> = { brn: 'Brûlé', par: 'Paralysé', psn: 'Empoisonné', tox: 'Gr. empoisonné', slp: 'Endormi', frz: 'Gelé' };
 const BOOST_FR: Record<string, string> = { atk: 'Atq', def: 'Déf', spa: 'AtqS', spd: 'DéfS', spe: 'Vit' };
@@ -164,7 +165,7 @@ function CompactMoves({ title, attack, data, onlyIds, statusAsRows, note }: {
           return (
             <li key={l.moveId} className={`x-move ${multClass(l.multiplier)}`} style={{ '--t': TYPE_INFO[mv.type].color, animationDelay: `${i * 25}ms` } as CSSProperties}>
               <span className="x-mname"><Info kind="move" id={l.moveId}>{mv.name}</Info></span>
-              <span className="x-tdot" title={TYPE_INFO[mv.type].name} />
+              <TypeIcon type={mv.type} className="x-tdot" />
               <TypeBadge type={mv.type} small />
               <CategoryIcon category={mv.category} />
               <span className="x-pow">{mv.power || '—'}</span>
@@ -178,7 +179,7 @@ function CompactMoves({ title, attack, data, onlyIds, statusAsRows, note }: {
           return (
             <li key={id} className="x-move m-status" style={{ '--t': TYPE_INFO[mv.type].color } as CSSProperties}>
               <span className="x-mname"><Info kind="move" id={id}>{mv.name}</Info>{mv.effects[0] && <small>{mv.effects[0]}</small>}</span>
-              <span className="x-tdot" title={TYPE_INFO[mv.type].name} />
+              <TypeIcon type={mv.type} className="x-tdot" />
               <TypeBadge type={mv.type} small />
               <CategoryIcon category={mv.category} />
               <span className="x-pow">—</span>
@@ -202,7 +203,7 @@ function Tiles({ items, kind }: { items: { type: keyof typeof TYPE_INFO; mult: n
     <>
       {items.map((w) => (
         <span key={w.type} className={`x-tile ${kind}${w.mult >= 4 ? ' x4' : ''}`} style={{ '--t': TYPE_INFO[w.type].color } as CSSProperties} aria-label={`${TYPE_INFO[w.type].name} ${formatMult(w.mult)}`}>
-          {TYPE_INFO[w.type].name}{kind !== 'immune' && <b>{formatMult(w.mult)}</b>}
+          {typeIcon(w.type) && <img className="tb-icon" src={typeIcon(w.type)} alt="" draggable={false} />}{TYPE_INFO[w.type].name}{kind !== 'immune' && <b>{formatMult(w.mult)}</b>}
         </span>
       ))}
     </>
@@ -273,6 +274,11 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
       )}
       {fieldExtras.length > 0 && <p className="x-note warn">{fieldExtras.join(', ')} : non pris en compte dans les dégâts</p>}
 
+      <div className="x-defs">
+        <CompactDefense title="Ta défense" summary={view.me.defense} />
+        <CompactDefense title="Sa défense" summary={view.them.defense} />
+      </div>
+
       <CompactMoves
         title={<>Tes attaques <span>→ {view.them.pokemon ? themName : 'lui'}</span></>}
         attack={view.myAttacks}
@@ -288,10 +294,6 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
         note={view.them.set?.estimated ? 'Hors Random Battle : estimation.' : undefined}
       />
 
-      <div className="x-defs">
-        <CompactDefense title="Ta défense" summary={view.me.defense} />
-        <CompactDefense title="Sa défense" summary={view.them.defense} />
-      </div>
     </div>
     </div>
     </div>

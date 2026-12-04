@@ -1,6 +1,7 @@
 import type { CSSProperties } from 'react';
 import type { DefenseSummary } from '../lib/defense';
 import { formatMult } from '../lib/format';
+import { typeIcon } from '../lib/typeIcons';
 import { TYPE_INFO } from '../lib/typeInfo';
 import type { TypeId } from '../lib/types';
 
@@ -11,6 +12,7 @@ function Tile({ type, mult, kind, index }: { type: TypeId; mult: number; kind: s
   const style = { '--t': TYPE_INFO[type].color, animationDelay: `${index * 30}ms` } as CSSProperties;
   return (
     <span className={`tile ${kind}${mult >= 4 ? ' x4' : ''}${mult > 0 && mult <= 0.25 ? ' x025' : ''}`} style={style} aria-label={label} title={label}>
+      {typeIcon(type) && <img className="tb-icon" src={typeIcon(type)} alt="" draggable={false} />}
       <span className="tile-name">{TYPE_INFO[type].name}</span>
       <b>{formatMult(mult)}</b>
     </span>

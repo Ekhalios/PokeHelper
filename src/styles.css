@@ -545,3 +545,13 @@ body:has(.in-extension) { min-width: 0; overflow: hidden; }
   .x-tile { font-size: 12.5px; padding: 1px 7px; border-radius: 7px; }
   .x-tile b { font-size: 12px; }
 }
+
+/* ---------- icônes de types ---------- */
+.tb-icon { width: 1.05em; height: 1.05em; flex: none; filter: drop-shadow(0 1px 1px rgba(0,0,0,.35)); }
+.type-badge { gap: 5px; }
+.tile .tb-icon, .x-tile .tb-icon { width: 1.1em; height: 1.1em; }
+.tile.resist .tb-icon, .tile.immune .tb-icon, .x-tile.resist .tb-icon, .x-tile.immune .tb-icon {
+  background: var(--t); border-radius: 50%; padding: 2px; box-sizing: content-box; width: .85em; height: .85em; filter: none; }
+.type-icon { --t: #888; display: inline-grid; place-items: center; border-radius: 50%; background: var(--t); box-shadow: 0 0 6px color-mix(in srgb, var(--t) 60%, transparent); }
+.type-icon img { width: 70%; height: 70%; }
+.x-move .x-tdot { width: 16px; height: 16px; box-shadow: none; }
