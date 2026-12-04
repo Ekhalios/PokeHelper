@@ -1,4 +1,4 @@
-import { calculate, Generations, Move, Pokemon } from '@smogon/calc';
+import { calculate, Field, Generations, Move, Pokemon } from '@smogon/calc';
 import { DEFAULT_IV, RANDBATS_EV } from './stats';
 import type { StatKey, Stats } from './types';
 
@@ -19,6 +19,23 @@ export interface Combatant {
   status?: string;
   /** PV actuels en % (100 = PV pleins). */
   hpPercent: number;
+}
+
+/** Conditions du terrain pour un calcul (écrans du côté du défenseur). */
+export interface DamageField {
+  weather?: string | null;
+  terrain?: string | null;
+  defenderScreens?: { reflect: boolean; lightscreen: boolean; auroraveil: boolean };
+}
+
+function buildField(f?: DamageField): Field | undefined {
+  if (!f) return undefined;
+  const s = f.defenderScreens;
+  return new Field({
+    weather: (f.weather ?? undefined) as never,
+    terrain: (f.terrain ?? undefined) as never,
+    defenderSide: { isReflect: !!s?.reflect, isLightScreen: !!s?.lightscreen, isAuroraVeil: !!s?.auroraveil },
+  });
 }
 
 export interface DamageDetail { label: string; minPct: number; maxPct: number; }
@@ -66,7 +83,7 @@ function range(r: ReturnType<typeof calculate>): [number, number] {
  * est inconnu, toutes les combinaisons sont calculées et l'enveloppe est renvoyée.
  * Renvoie null si le calculateur ne sait pas traiter l'attaque.
  */
-export function computeDamage(attacker: Combatant, defender: Combatant, moveEn: string): DamageResult | null {
+export function computeDamage(attacker: Combatant, defender: Combatant, moveEn: string, field?: DamageField): DamageResult | null {
   try {
     const move = new Move(gen, moveEn);
     if (move.category === 'Status') return null;
@@ -85,7 +102,7 @@ export function computeDamage(attacker: Combatant, defender: Combatant, moveEn: 
       const atk = build(attacker, aItem.nameEn, aAb);
       for (const dItem of dItems) for (const dAb of dAbilities) {
         const def = build(defender, dItem.nameEn, dAb);
-        const result = calculate(gen, atk, def, move.clone());
+        const result = calculate(gen, atk, def, move.clone(), buildField(field));
         const [lo, hi] = range(result);
         const maxHP = def.maxHP();
         const lowPct = round1((lo / maxHP) * 100);

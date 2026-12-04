@@ -43,7 +43,11 @@ describe('reader-core', () => {
       species: 'Garchomp', level: 74, hpPercent: 62, status: 'brn', terastallized: 'Steel',
       item: 'Loaded Dice', revealedMoves: ['Fire Fang'],
     });
-    expect(s.field).toEqual({ weather: '', terrain: 'Electric Terrain', screens: true });
+    expect(s.field).toEqual({
+      weather: '', terrain: 'Electric Terrain', screens: true,
+      mySide: { reflect: false, lightscreen: false, auroraveil: false },
+      theirSide: { reflect: true, lightscreen: false, auroraveil: false },
+    });
     expect(s.team).toEqual([
       { species: 'Arbok', level: 87, hpPercent: 50, status: 'par', fainted: false, active: false, item: 'lifeorb', ability: 'intimidate', teraType: 'Dark', terastallized: '', moves: ['gunkshot'] },
       { species: 'Corviknight', level: 80, hpPercent: 79.9, status: '', fainted: false, active: true, item: 'leftovers', ability: 'mirrorarmor', teraType: 'Dragon', terastallized: '', moves: ['bravebird', 'bodypress', 'roost', 'uturn'] },

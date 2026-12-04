@@ -19,7 +19,15 @@ export interface Side {
   live?: LiveInfo;
 }
 export type SideKey = 'me' | 'them';
-export interface MatchupState { me: Side; them: Side; }
+export interface Screens { reflect: boolean; lightscreen: boolean; auroraveil: boolean; }
+/** Conditions du terrain (mode extension) ; noms de météo/terrain du calculateur Smogon. */
+export interface BattleField {
+  weather: string | null;
+  terrain: string | null;
+  meScreens: Screens;
+  themScreens: Screens;
+}
+export interface MatchupState { me: Side; them: Side; field?: BattleField; }
 
 export type MatchupAction =
   | { type: 'assign'; side: SideKey; pokemonId: string }

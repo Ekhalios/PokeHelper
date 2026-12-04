@@ -51,3 +51,28 @@ it('koLabel', () => {
   expect(koLabel({ koHits: 3, koChance: 0.5 })).toBe('KO en 3 (50 %)');
   expect(koLabel({ koHits: null, koChance: null })).toBeNull();
 });
+
+describe('conditions du terrain', () => {
+  const sandslash = (over: Partial<Combatant> = {}): Combatant => ({
+    nameEn: 'Sandslash-Alola', level: 88, items: [{ nameEn: 'Leftovers', label: 'Restes' }], abilities: ['Slush Rush'],
+    teraType: null, hpPercent: 100, ...over,
+  });
+  const plain = computeDamage(garchomp(), sandslash(), 'Iron Head')!;
+
+  it('la neige renforce la Défense des Pokémon Glace', () => {
+    const snow = computeDamage(garchomp(), sandslash(), 'Iron Head', { weather: 'Snow' })!;
+    expect(snow.maxPct).toBeLessThan(plain.maxPct * 0.75);
+  });
+
+  it('Protection (écran du défenseur) réduit les dégâts physiques', () => {
+    const screens = { reflect: true, lightscreen: false, auroraveil: false };
+    const reflect = computeDamage(garchomp(), sandslash(), 'Iron Head', { defenderScreens: screens })!;
+    expect(reflect.maxPct).toBeLessThan(plain.maxPct * 0.6);
+  });
+
+  it('le soleil renforce le Feu', () => {
+    const sun = computeDamage(garchomp(), corviknight(), 'Fire Fang', { weather: 'Sun' })!;
+    const base = computeDamage(garchomp(), corviknight(), 'Fire Fang')!;
+    expect(sun.maxPct).toBeGreaterThan(base.maxPct * 1.4);
+  });
+});

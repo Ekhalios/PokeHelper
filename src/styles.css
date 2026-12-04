@@ -590,3 +590,13 @@ body:has(.in-extension) { min-width: 0; overflow: hidden; }
   .x-mate small { font-size: 10.5px; }
   .x-preview-note { font-size: 12px; }
 }
+
+/* ---------- météo, terrain, écrans (pris en compte dans les dégâts) ---------- */
+.x-field { display: flex; flex-wrap: wrap; gap: 4px; }
+.x-fchip { font-family: var(--display); font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255,255,255,.05); }
+.x-fchip small { font-weight: 400; color: var(--muted); }
+.x-fchip.f-weather { border-color: rgba(120,190,255,.5); color: #a9d4ff; background: rgba(120,190,255,.1); }
+.x-fchip.f-terrain { border-color: rgba(150,230,140,.5); color: #b7f0ad; background: rgba(150,230,140,.08); }
+.x-fchip.f-screen.f-me { border-color: color-mix(in srgb, var(--me) 60%, white); }
+.x-fchip.f-screen.f-them { border-color: color-mix(in srgb, var(--them) 60%, white); }
+@media (min-width: 560px) { .x-fchip { font-size: 12.5px; padding: 2px 10px; } }

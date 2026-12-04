@@ -1,5 +1,5 @@
 import { modifiesTypes } from './abilityEffects';
-import { computeDamage, type Combatant, type DamageResult } from './damage';
+import { computeDamage, type Combatant, type DamageField, type DamageResult } from './damage';
 import { defenseSummary, defensiveTypes, hitMultiplier, type DefenseSummary } from './defense';
 import type { LiveInfo, MatchupState, Side } from './matchupState';
 import { getSetInfo, type SetInfo } from './sets';
@@ -78,7 +78,7 @@ function combatant(data: GameData, view: SideView, side: Side): Combatant | null
 }
 
 function attacks(
-  data: GameData, attacker: SideView, defender: SideView, atk: Combatant | null, def: Combatant | null,
+  data: GameData, attacker: SideView, defender: SideView, atk: Combatant | null, def: Combatant | null, field?: DamageField,
 ): AttackView | null {
   if (!attacker.set || defender.defTypes.length === 0) return null;
   const ids = attacker.set.moves.map((m) => m.id).filter((id) => data.moves[id]);
@@ -90,11 +90,18 @@ function attacks(
     else damaging.push({
       moveId: id,
       multiplier: hitMultiplier({ moveId: id, type: mv.type }, defender.defTypes, defender.activeAbility, attacker.activeAbility),
-      damage: atk && def ? computeDamage(atk, def, mv.nameEn) : undefined,
+      damage: atk && def ? computeDamage(atk, def, mv.nameEn, field) : undefined,
     });
   }
   damaging.sort((a, b) => b.multiplier - a.multiplier || data.moves[b.moveId].power - data.moves[a.moveId].power);
   return { damaging, status };
+}
+
+/** Conditions du terrain vues par le défenseur `defender` (ses écrans à lui). */
+function fieldFor(state: MatchupState, defender: 'me' | 'them'): DamageField | undefined {
+  const f = state.field;
+  if (!f) return undefined;
+  return { weather: f.weather, terrain: f.terrain, defenderScreens: defender === 'me' ? f.meScreens : f.themScreens };
 }
 
 export function computeMatchup(data: GameData, state: MatchupState): MatchupView {
@@ -118,8 +125,8 @@ export function computeMatchup(data: GameData, state: MatchupState): MatchupView
   const theirFighter = combatant(data, them, state.them);
   return {
     me, them,
-    myAttacks: attacks(data, me, them, myFighter, theirFighter),
-    theirAttacks: attacks(data, them, me, theirFighter, myFighter),
+    myAttacks: attacks(data, me, them, myFighter, theirFighter, fieldFor(state, 'them')),
+    theirAttacks: attacks(data, them, me, theirFighter, myFighter, fieldFor(state, 'me')),
     speed,
   };
 }

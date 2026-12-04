@@ -29,7 +29,7 @@ function LiveBanner({ feed }: { feed: FeedState }) {
   return (
     <div className="live-banner on" role="status">
       <span className="dot" />Suivi du combat{turn > 0 ? ` · tour ${turn}` : ''}
-      {extras.length > 0 && <small>{extras.join(', ')} actif{extras.length > 1 ? 's' : ''} : non pris en compte dans les dégâts</small>}
+      {extras.length > 0 && <small>{extras.join(', ')} actif{extras.length > 1 ? 's' : ''} : pris en compte dans les dégâts</small>}
     </div>
   );
 }
@@ -44,8 +44,8 @@ export function MatchupScreen({ data, storage, extension = isExtensionMode() }: 
   const index = useMemo(() => buildIndex(data), [data]);
   // Mon équipe (mode extension, mes propres combats) et aperçu d'un switch au clic.
   const team = useMemo(
-    () => (snapshot?.team ? evaluateTeam(data, snapshot.team, state.them) : null),
-    [snapshot, data, state.them],
+    () => (snapshot?.team ? evaluateTeam(data, snapshot.team, state.them, state.field) : null),
+    [snapshot, data, state.them, state.field],
   );
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const activeSpecies = snapshot?.me?.species ?? null;

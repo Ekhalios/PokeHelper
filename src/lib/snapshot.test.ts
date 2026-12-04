@@ -64,3 +64,18 @@ it('isFeedPayload valide la forme des messages', () => {
   expect(isFeedPayload({ v: 2 })).toBe(false);
   expect(isFeedPayload('coucou')).toBe(false);
 });
+
+it('fieldFromSnapshot traduit météo, terrain et écrans', async () => {
+  const { fieldFromSnapshot } = await import('./snapshot');
+  expect(fieldFromSnapshot({
+    weather: 'snowscape', terrain: 'Electric Terrain', screens: true,
+    mySide: { reflect: false, lightscreen: true, auroraveil: false },
+    theirSide: { reflect: true, lightscreen: false, auroraveil: false },
+  })).toEqual({
+    weather: 'Snow', terrain: 'Electric',
+    meScreens: { reflect: false, lightscreen: true, auroraveil: false },
+    themScreens: { reflect: true, lightscreen: false, auroraveil: false },
+  });
+  expect(fieldFromSnapshot({ weather: '', terrain: '', screens: false })).toMatchObject({ weather: null, terrain: null });
+  expect(fieldFromSnapshot(undefined)).toBeUndefined();
+});

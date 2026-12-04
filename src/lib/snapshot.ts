@@ -1,4 +1,4 @@
-import { emptySide, type MatchupState, type Side } from './matchupState';
+import { emptySide, type BattleField, type MatchupState, type Side } from './matchupState';
 import { toId } from './text';
 import { TERA_TYPES } from './typeInfo';
 import type { GameData, StatKey, TeraType } from './types';
@@ -16,7 +16,14 @@ export interface SnapshotMon {
 }
 export interface SnapshotMe extends SnapshotMon { teraType: string; moves: string[]; }
 export interface SnapshotThem extends SnapshotMon { revealedMoves: string[]; }
-export interface SnapshotField { weather: string; terrain: string; screens: boolean; }
+export interface SnapshotScreens { reflect: boolean; lightscreen: boolean; auroraveil: boolean; }
+export interface SnapshotField {
+  weather: string;
+  terrain: string;
+  screens: boolean;
+  mySide?: SnapshotScreens;
+  theirSide?: SnapshotScreens;
+}
 /** Un Pokémon de mon équipe (données envoyées par Showdown à mon client). */
 export interface SnapshotTeamMon {
   species: string;
@@ -97,6 +104,26 @@ function sideFrom(data: GameData, mon: SnapshotMon | null, revealedMoves: string
   };
 }
 
+const WEATHER: Record<string, string> = {
+  sunnyday: 'Sun', raindance: 'Rain', sandstorm: 'Sand', snow: 'Snow', snowscape: 'Snow', hail: 'Hail',
+  desolateland: 'Harsh Sunshine', primordialsea: 'Heavy Rain', deltastream: 'Strong Winds',
+};
+const TERRAIN: Record<string, string> = {
+  electricterrain: 'Electric', grassyterrain: 'Grassy', mistyterrain: 'Misty', psychicterrain: 'Psychic',
+};
+const noScreens = { reflect: false, lightscreen: false, auroraveil: false };
+
+/** Météo, terrain et écrans du combat, aux noms attendus par le calculateur. */
+export function fieldFromSnapshot(f: SnapshotField | undefined): BattleField | undefined {
+  if (!f) return undefined;
+  return {
+    weather: WEATHER[toId(f.weather)] ?? null,
+    terrain: TERRAIN[toId(f.terrain)] ?? null,
+    meScreens: f.mySide ?? noScreens,
+    themScreens: f.theirSide ?? noScreens,
+  };
+}
+
 /** Côté « moi » pour un Pokémon de mon équipe (son vrai set, ses PV, sans boosts). */
 export function teamMemberSide(data: GameData, mon: SnapshotTeamMon): Side {
   const moves = mon.moves.map(toId).filter((id) => data.moves[id]).slice(0, 4);
@@ -110,5 +137,6 @@ export function snapshotToState(data: GameData, snap: BattleSnapshot): MatchupSt
   return {
     me: sideFrom(data, snap.me, [], myMoves),
     them: sideFrom(data, snap.them, theirMoves, []),
+    field: fieldFromSnapshot(snap.field),
   };
 }

@@ -16,6 +16,7 @@ import { Info } from './Tooltip';
 import { TypeBadge, TypeIcon } from './TypeBadge';
 import { typeIcon } from '../lib/typeIcons';
 import type { TeamOption } from '../lib/team';
+import { fieldChips } from '../lib/fieldLabels';
 
 const STATUS_FR: Record<string, string> = { brn: 'Brûlé', par: 'Paralysé', psn: 'Empoisonné', tox: 'Gr. empoisonné', slp: 'Endormi', frz: 'Gelé' };
 const BOOST_FR: Record<string, string> = { atk: 'Atq', def: 'Déf', spa: 'AtqS', spd: 'DéfS', spe: 'Vit' };
@@ -26,31 +27,48 @@ const MIN_SCALE = 0.6;
 const MAX_SCALE = 1.35;
 
 /**
- * Ajuste le contenu (transform: scale) à la hauteur du panneau : réduit s'il déborde, agrandit s'il reste de la place.
- * La hauteur naturelle reste mesurable car transform ne change pas la mise en page.
+ * Ajuste le contenu (transform: scale) à la hauteur du panneau.
+ * La hauteur dépend de l'échelle (la largeur de mise en page change avec elle, et des lignes
+ * peuvent passer à la ligne) : pour ne jamais osciller, on réduit toujours en cas de
+ * débordement, mais on n'agrandit qu'au changement de contenu ou de taille du panneau,
+ * jamais en réaction à notre propre changement d'échelle.
  */
-function useFitToHeight() {
+function useFitToHeight(contentKey: unknown) {
   const ref = useRef<HTMLDivElement>(null);
   const [fit, setFit] = useState({ scale: 1, height: 0 });
+  const canGrow = useRef(true);
+
+  const measure = useRef(() => {});
+  measure.current = () => {
+    const el = ref.current;
+    if (!el) return;
+    const h = el.offsetHeight;
+    if (!h) return;
+    const ideal = Math.min(MAX_SCALE, Math.max(MIN_SCALE, (window.innerHeight - 4) / h));
+    const grow = canGrow.current;
+    canGrow.current = false;
+    setFit((prev) => {
+      let scale = prev.scale;
+      if (ideal < prev.scale - 0.002) scale = ideal; // déborde : on réduit
+      else if (grow && ideal > prev.scale + 0.01) scale = ideal; // place libre après un vrai changement
+      return scale !== prev.scale || Math.abs(prev.height - h) > 1 ? { scale, height: h } : prev;
+    });
+  };
+
+  // Contenu changé : un ajustement libre (dans les deux sens).
+  useLayoutEffect(() => {
+    canGrow.current = true;
+    measure.current();
+  }, [contentKey]);
+
   useLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const measure = () => {
-      const h = el.offsetHeight;
-      if (!h) return;
-      // La hauteur dépend de l'échelle (la largeur de mise en page change avec elle) : on réduit
-      // tout de suite si ça déborde, mais on n'agrandit que de moitié de l'écart pour converger.
-      setFit((prev) => {
-        const ideal = Math.min(MAX_SCALE, Math.max(MIN_SCALE, (window.innerHeight - 4) / h));
-        const scale = ideal < prev.scale ? ideal : prev.scale + (ideal - prev.scale) / 2;
-        return Math.abs(prev.scale - scale) > 0.01 || Math.abs(prev.height - h) > 1 ? { scale, height: h } : prev;
-      });
-    };
-    measure();
-    const ro = new ResizeObserver(measure);
+    const ro = new ResizeObserver(() => measure.current());
     ro.observe(el);
-    window.addEventListener('resize', measure);
-    return () => { ro.disconnect(); window.removeEventListener('resize', measure); };
+    const onResize = () => { canGrow.current = true; measure.current(); };
+    window.addEventListener('resize', onResize);
+    return () => { ro.disconnect(); window.removeEventListener('resize', onResize); };
   }, []);
   return { ref, ...fit };
 }
@@ -288,12 +306,11 @@ interface Props {
 
 /** Mise en page compacte du panneau de l'extension : tout tient sans défiler. */
 export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOpen, team, previewIndex = null, onPreview }: Props) {
-  const { ref, scale, height } = useFitToHeight();
+  const { ref, scale, height } = useFitToHeight(view);
   const meName = view.me.pokemon?.name ?? 'Toi';
   const themName = view.them.pokemon?.name ?? "L'adversaire";
   const speed = view.speed;
-  const field = feed?.status === 'battle' ? feed.snapshot.field : null;
-  const fieldExtras = field ? [field.weather && 'météo', field.terrain && 'terrain', field.screens && 'écrans'].filter(Boolean) : [];
+  const chips = fieldChips(state.field);
   const verdict = !speed ? null
     : speed.result === 'faster' ? `${meName} attaque en premier`
       : speed.result === 'slower' ? `${themName} attaque en premier` : 'Égalité de vitesse : 50/50';
@@ -331,7 +348,15 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
           {speed.notes.map((n) => <small key={n}>{n}</small>)}
         </div>
       )}
-      {fieldExtras.length > 0 && <p className="x-note warn">{fieldExtras.join(', ')} : non pris en compte dans les dégâts</p>}
+      {chips.length > 0 && (
+        <div className="x-field" title="Pris en compte dans les dégâts">
+          {chips.map((c) => (
+            <span key={`${c.label}-${c.side ?? ''}`} className={`x-fchip f-${c.kind}${c.side ? ` f-${c.side}` : ''}`}>
+              {c.label}{c.side ? <small>{c.side === 'me' ? ' · toi' : ' · lui'}</small> : null}
+            </span>
+          ))}
+        </div>
+      )}
 
       <div className="x-defs">
         <CompactDefense title="Ta défense" summary={view.me.defense} />

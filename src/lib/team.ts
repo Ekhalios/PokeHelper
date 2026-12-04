@@ -1,5 +1,5 @@
 import { computeMatchup, type AttackView } from './matchup';
-import type { Side } from './matchupState';
+import type { BattleField, Side } from './matchupState';
 import type { GameData } from './types';
 import { teamMemberSide, type SnapshotTeamMon } from './snapshot';
 
@@ -36,13 +36,13 @@ export function verdictOf(taken: number, dealt: number, faster: boolean, hpPerce
   return 'ok';
 }
 
-export function evaluateTeam(data: GameData, team: SnapshotTeamMon[], them: Side): TeamOption[] {
+export function evaluateTeam(data: GameData, team: SnapshotTeamMon[], them: Side, field?: BattleField): TeamOption[] {
   return team.map((mon, index) => {
     const side = teamMemberSide(data, mon);
     if (mon.fainted || !side.pokemonId || !them.pokemonId) {
       return { index, mon, side, pokemonId: side.pokemonId, taken: null, dealt: null, faster: null, verdict: null };
     }
-    const view = computeMatchup(data, { me: side, them });
+    const view = computeMatchup(data, { me: side, them, field });
     const taken = maxDamage(view.theirAttacks);
     const dealt = maxDamage(view.myAttacks);
     const faster = view.speed ? view.speed.result === 'faster' : null;

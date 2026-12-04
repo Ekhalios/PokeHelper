@@ -119,10 +119,12 @@
       them.revealedMoves = revealedMoves(farActive);
     }
 
-    var conditions = [];
-    [b.mySide, b.farSide].forEach(function (s) {
-      if (s && s.sideConditions) for (var k in s.sideConditions) conditions.push(k);
-    });
+    function screens(s) {
+      var c = (s && s.sideConditions) || {};
+      return { reflect: !!c.reflect, lightscreen: !!c.lightscreen, auroraveil: !!c.auroraveil };
+    }
+    var mine = screens(b.mySide);
+    var theirs = screens(b.farSide);
     var terrain = '';
     (b.pseudoWeather || []).forEach(function (pw) {
       var name = pw && pw[0];
@@ -140,7 +142,9 @@
       field: {
         weather: b.weather || '',
         terrain: terrain,
-        screens: conditions.some(function (c) { return c === 'reflect' || c === 'lightscreen' || c === 'auroraveil'; }),
+        screens: mine.reflect || mine.lightscreen || mine.auroraveil || theirs.reflect || theirs.lightscreen || theirs.auroraveil,
+        mySide: mine,
+        theirSide: theirs,
       },
     };
   }
