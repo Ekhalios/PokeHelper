@@ -51,7 +51,7 @@ export function PokemonCard({ label, sideKey, side, view, data, dispatch, onOpen
             <img className="sprite" src={view.pokemon.sprite} alt="" loading="lazy" onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = 'hidden'; }} />
             <div style={{ flex: 1, minWidth: 0 }}>
               <button type="button" className="pk-name" onClick={() => onOpen(view.pokemon!.id)}>{view.pokemon.name}</button>
-              <span className="pk-level">N.{view.set.level}{view.set.estimated ? ' · hors Random Battle' : ''}</span>
+              <span className="pk-level">N.{view.set.level}{view.set.estimated ? ' · estimation' : ''}</span>
               <div>{view.pokemon.types.map((t) => <TypeBadge key={t} type={t} />)}</div>
             </div>
             <label className="tera">

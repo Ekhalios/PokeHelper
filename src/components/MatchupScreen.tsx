@@ -57,6 +57,7 @@ export function MatchupScreen({ data, storage }: Props) {
           attack={view.theirAttacks}
           data={data}
           emptyText="Choisis le Pokémon adverse et le tien."
+          note={view.them.set?.estimated ? 'Hors Random Battle : estimation à partir de ses attaques offensives de son type.' : undefined}
         />
       </div>
 

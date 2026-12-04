@@ -13,6 +13,7 @@ interface Props {
   onTogglePin?: (moveId: string) => void;
   onShowAll?: () => void;
   emptyText: string;
+  note?: string;
 }
 
 function multClass(m: number): string {
@@ -23,7 +24,7 @@ function multClass(m: number): string {
   return 'm1';
 }
 
-export function MoveList({ title, attack, data, pinnable = false, pinned = [], onTogglePin, onShowAll, emptyText }: Props) {
+export function MoveList({ title, attack, data, pinnable = false, pinned = [], onTogglePin, onShowAll, emptyText, note }: Props) {
   return (
     <section className="card" aria-label={title}>
       <span className="lbl">{title}</span>
@@ -64,6 +65,7 @@ export function MoveList({ title, attack, data, pinnable = false, pinned = [], o
               ))}
             </div>
           )}
+          {note && <div className="note warn">{note}</div>}
           {attack.hiddenCount > 0 && (
             <button type="button" className="link note" onClick={onShowAll}>Tout afficher ({attack.hiddenCount} masquées)</button>
           )}

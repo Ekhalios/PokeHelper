@@ -59,7 +59,8 @@ export function SearchPalette({ index, onAssign, onOpenPokemon }: Props) {
         aria-label="Recherche"
         aria-expanded={open && !!query}
         aria-controls="search-results"
-        placeholder="Rechercher un Pokémon, une attaque, un talent…   Entrée = adversaire · Maj+Entrée = moi · Ctrl+Entrée = fiche"
+        placeholder="Rechercher un Pokémon, une attaque, un talent… (Ctrl+K)"
+        title="Entrée = adversaire · Maj+Entrée = moi · Ctrl+Entrée = fiche"
         value={query}
         onChange={(e) => { setQuery(e.target.value); setSelected(0); setOpen(true); }}
         onFocus={() => setOpen(true)}

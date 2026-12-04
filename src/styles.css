@@ -95,3 +95,6 @@ button.chip:hover { border-color: var(--border2); }
 .role { background: var(--card); border-radius: 6px; padding: 6px 8px; margin: 4px 0; }
 .filters { display: flex; gap: 6px; margin-bottom: 6px; }
 .filters select { background: var(--card); color: var(--text); border: 1px solid var(--border2); border-radius: 6px; font: inherit; font-size: 12.5px; }
+
+/* infobulles de la colonne droite : ancrées à droite pour ne pas déborder */
+.grid2 > :last-child .tip { left: auto; right: 0; }
