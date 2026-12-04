@@ -1,0 +1,129 @@
+<style>
+  .wrap{display:grid;grid-template-columns:1fr 1.25fr;gap:14px;font-family:system-ui,sans-serif;font-size:13px;line-height:1.45}
+  .app{background:#16181f;color:#e8e9ee;border-radius:10px;padding:12px}
+  .t{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;margin:1px}
+  .dragon{background:#6F35FC}.sol{background:#E2BF65}.glace{background:#73c7c3}.fee{background:#D685AD}.feu{background:#EE8130}.poison{background:#A33EA1}.roche{background:#B6A136}.elec{background:#E8C32A}.combat{background:#C22E28}.normal{background:#A8A77A}.acier{background:#9d9db8}
+  .lbl{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#8b90a3;margin:10px 0 4px;display:block}
+  .muted{color:#8b90a3}
+  .in{background:#20232d;border:1px solid #6F35FC;border-radius:8px;padding:8px 10px}
+  .res{background:#20232d;border:1px solid #2d3140;border-radius:8px;margin-top:6px;padding:4px}
+  .res .g{font-size:10.5px;color:#8b90a3;text-transform:uppercase;padding:4px 8px 2px}
+  .res .r{padding:5px 8px;border-radius:6px;display:flex;justify-content:space-between;align-items:center}
+  .res .r.on{background:#2d3150}
+  .kbd{border:1px solid #3a3f52;border-radius:4px;padding:0 5px;font-size:11px;color:#8b90a3}
+  .panel{background:#1b1e27;border-left:3px solid #6F35FC}
+  .hd{display:flex;gap:12px;align-items:center}
+  .spr{width:72px;height:72px;border-radius:50%;background:#2d3140;display:flex;align-items:center;justify-content:center;font-size:34px}
+  .nm{font-size:19px;font-weight:700}
+  .tabs{display:flex;gap:4px;margin:10px 0 2px;border-bottom:1px solid #2d3140}
+  .tabs span{padding:4px 10px;color:#8b90a3}.tabs span.on{color:#e8e9ee;border-bottom:2px solid #6F35FC;font-weight:600}
+  .st{display:grid;grid-template-columns:52px 30px 1fr;gap:6px;align-items:center;margin:2px 0}
+  .bar{height:8px;border-radius:4px}
+  .ab{background:#20232d;border-radius:6px;padding:5px 8px;margin:3px 0}
+  .ab b{display:block}
+  .chip{display:inline-block;background:#2a2e3b;border-radius:6px;padding:1px 7px;margin:1px;font-size:12px}
+  .role{background:#20232d;border-radius:6px;padding:6px 8px;margin:4px 0}
+  .evo{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .evo .chip.on{background:#3b2f6b}
+  .hv{position:relative;display:inline-block;background:#2a2e3b;border-radius:6px;padding:2px 8px;margin:2px;cursor:help;border-bottom:1px dotted #8b90a3}
+  .tip{display:none;position:absolute;left:0;top:calc(100% + 6px);width:300px;z-index:5;background:#262a36;border:1px solid #3a3f52;border-radius:8px;padding:9px 10px;box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:12.5px;cursor:default}
+  .hv:hover .tip,.tip.show{display:block}
+  .tip b.tt{font-size:14px}
+  .tip .kv{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:6px 0;text-align:center}
+  .tip .kv div{background:#1b1e27;border-radius:5px;padding:2px}
+  .tip .kv small{display:block;color:#8b90a3;font-size:10px}
+  .tip .fx{margin-top:6px;padding-top:6px;border-top:1px solid #3a3f52}
+  .tip .tag{display:inline-block;font-size:10.5px;background:#3b2f6b;border-radius:4px;padding:0 6px;margin:1px}
+  .demo{background:#16181f;color:#e8e9ee;border-radius:10px;padding:12px 12px 210px;margin-top:14px;font-family:system-ui,sans-serif;font-size:13px}
+  .demo .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+</style>
+
+<div class="demo">
+  <h3 style="margin:0 0 4px">Survol : passe ta souris sur les éléments ci-dessous</h3>
+  <div style="color:#8b90a3;font-size:12px;margin-bottom:8px">Partout sur le site (Matchup, fiche, résultats de recherche), survoler une attaque, un talent ou un objet affiche cette infobulle. Un clic l'épingle.</div>
+  <div class="cols">
+  <div>
+    <span style="color:#8b90a3;font-size:11px">ATTAQUE</span><br>
+    <span class="hv">Crocs Feu
+      <span class="tip"><b class="tt">Crocs Feu</b> <span class="t feu">Feu</span> <span class="tag" style="background:#5b2b1f">Physique</span>
+        <span class="kv"><div><small>Puissance</small>65</div><div><small>Précision</small>95 %</div><div><small>PP</small>15</div><div><small>Priorité</small>0</div></span>
+        <span class="tag">Contact</span><span class="tag">Morsure</span>
+        <div class="fx"><b>Effets :</b> 10 % de chance de <b>brûler</b> · 10 % de chance d'<b>apeurer</b> la cible.</div>
+        <div class="fx" style="color:#8b90a3">« Le lanceur mord l'ennemi avec des crocs enflammés. Peut le brûler ou l'apeurer. »</div>
+      </span></span>
+    <span class="hv">Séisme<span class="tip"><b class="tt">Séisme</b> <span class="t sol">Sol</span> <span class="tag" style="background:#5b2b1f">Physique</span>
+        <span class="kv"><div><small>Puissance</small>100</div><div><small>Précision</small>100 %</div><div><small>PP</small>10</div><div><small>Priorité</small>0</div></span>
+        <span class="tag">Touche tous les adjacents</span>
+        <div class="fx"><b>Effets :</b> dégâts doublés si la cible utilise Tunnel.</div>
+        <div class="fx" style="color:#8b90a3">« Le lanceur provoque un tremblement de terre touchant tous les Pokémon autour de lui. »</div></span></span>
+  </div>
+  <div>
+    <span style="color:#8b90a3;font-size:11px">TALENT</span><br>
+    <span class="hv">Peau Dure<span class="tip" style="left:auto;right:0"><b class="tt">Peau Dure</b>
+        <div class="fx" style="border:0;padding-top:2px">L'attaquant perd <b>1/8 de ses PV max</b> s'il utilise une capacité <b>de contact</b> sur ce Pokémon.</div>
+        <div class="fx" style="color:#8b90a3">Pokémon en Random Battle avec ce talent : Carchacrok, Sharpedo, Bargantua…</div></span></span>
+    <span class="hv">Lévitation<span class="tip" style="left:auto;right:0"><b class="tt">Lévitation</b>
+        <div class="fx" style="border:0;padding-top:2px"><b>Immunité aux attaques Sol</b> (sauf Gravité / Anti-Air).</div>
+        <div class="fx"><span class="tag">Modifie le calcul des types</span> pris en compte automatiquement dans le Matchup.</div></span></span>
+  </div>
+  </div>
+</div>
+
+<h2>Recherche rapide et fiche Pokémon</h2>
+<p class="subtitle">À gauche, la recherche (Ctrl+K) en train de taper « carc ». À droite, la fiche qui s'ouvre en panneau latéral par-dessus le Matchup.</p>
+
+<div class="wrap">
+  <div class="app">
+    <div class="in">carc<span style="opacity:.5">|</span></div>
+    <div class="res">
+      <div class="g">Pokémon</div>
+      <div class="r on"><span>🐉 <b>Carc</b>hacrok <span class="t dragon">Dragon</span><span class="t sol">Sol</span></span><span class="kbd">Entrée</span></div>
+      <div class="r"><span>🐉 Méga-<b>Carc</b>hacrok</span><span class="muted">forme</span></div>
+      <div class="r"><span>🦈 Griknot <span class="muted">→ évolue en Carchacrok</span></span></div>
+      <div class="g">Attaques</div>
+      <div class="r"><span><b>Carc</b>an <span class="t normal">Normal</span></span><span class="muted">attaque</span></div>
+    </div>
+    <span class="lbl">Comment ça cherche</span>
+    <div class="muted" style="font-size:12px">
+      • accents et majuscules ignorés (« ecras » trouve Écras'Face)<br>
+      • nom FR ou EN, et tolérance aux fautes de frappe<br>
+      • cherche dans les Pokémon, les attaques et les talents<br>
+      • ↑↓ pour naviguer · Entrée = adversaire · Maj+Entrée = moi · Ctrl+Entrée = ouvrir la fiche<br>
+      • Ctrl+K marche partout, même quand une fiche est ouverte
+    </div>
+  </div>
+
+  <div class="app panel">
+    <div class="hd"><div class="spr">🐉</div><div>
+      <div class="muted">N° 445 · Pokémon Supersonic · Gén. 4</div>
+      <div class="nm">Carchacrok</div>
+      <span class="t dragon">Dragon</span><span class="t sol">Sol</span>
+      <div class="muted" style="font-size:12px">1,9 m · 95,0 kg</div></div>
+      <div style="margin-left:auto;text-align:right"><span class="chip on" style="background:#3b2f6b">Normal</span><br><span class="chip">Méga</span></div>
+    </div>
+    <div class="tabs"><span class="on">Résumé</span><span>Random Battle</span><span>Attaques</span></div>
+
+    <span class="lbl">Stats de base · total 600</span>
+    <div class="st"><span>PV</span><b>108</b><div class="bar" style="width:42%;background:#7ee2a0"></div></div>
+    <div class="st"><span>Attaque</span><b>130</b><div class="bar" style="width:51%;background:#7ee2a0"></div></div>
+    <div class="st"><span>Défense</span><b>95</b><div class="bar" style="width:37%;background:#c9d36b"></div></div>
+    <div class="st"><span>Atq. Spé</span><b>80</b><div class="bar" style="width:31%;background:#e3b25a"></div></div>
+    <div class="st"><span>Déf. Spé</span><b>85</b><div class="bar" style="width:33%;background:#c9d36b"></div></div>
+    <div class="st"><span>Vitesse</span><b>102</b><div class="bar" style="width:40%;background:#7ee2a0"></div></div>
+
+    <span class="lbl">Talents</span>
+    <div class="ab"><b>Voile Sable</b><span class="muted">Augmente l'esquive pendant une tempête de sable.</span></div>
+    <div class="ab"><b>Peau Dure <span class="chip">caché</span></b><span class="muted">Blesse l'attaquant qui utilise une capacité directe.</span></div>
+
+    <span class="lbl">Faiblesses / résistances</span>
+    <span class="t glace">Glace ×4</span><span class="t dragon">Dragon ×2</span><span class="t fee">Fée ×2</span> · <span class="t feu">Feu ½</span><span class="t poison">Poison ½</span><span class="t roche">Roche ½</span> · <span class="t elec">Électrik ×0</span>
+
+    <span class="lbl">Évolutions</span>
+    <div class="evo"><span class="chip">Griknot</span>→ N.24 →<span class="chip">Carmache</span>→ N.48 →<span class="chip on">Carchacrok</span></div>
+
+    <span class="lbl" style="margin-top:14px">Onglet « Random Battle » (aperçu)</span>
+    <div class="role"><b>Rôle : Sweeper Physique</b> · N.77<br><span class="muted">Attaques :</span> Séisme, Colère, Crocs Feu, Lame de Roc, Danse-Lames<br><span class="muted">Objets :</span> Orbe Vie, Bandeau Choix · <span class="muted">Téra :</span> <span class="t acier">Acier</span><span class="t feu">Feu</span></div>
+    <span class="lbl">Onglet « Attaques » (aperçu)</span>
+    <div class="muted" style="font-size:12px">Toutes les attaques que Carchacrok peut apprendre en gén. 9, filtrables par type et catégorie, triables par puissance. Clic = description.</div>
+  </div>
+</div>

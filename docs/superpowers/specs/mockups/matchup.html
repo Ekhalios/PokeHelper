@@ -1,0 +1,90 @@
+<style>
+  .app{background:#16181f;color:#e8e9ee;font-family:system-ui,sans-serif;font-size:13px;line-height:1.45;border-radius:10px;padding:14px;max-width:920px;margin:auto}
+  .t{display:inline-block;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;margin:1px}
+  .dragon{background:#6F35FC}.sol{background:#E2BF65}.vol{background:#A98FF3}.acier{background:#9d9db8}.feu{background:#EE8130}.roche{background:#B6A136}.glace{background:#73c7c3}.fee{background:#D685AD}.elec{background:#E8C32A}.combat{background:#C22E28}.insecte{background:#A6B91A}.poison{background:#A33EA1}.plante{background:#7AC74C}.psy{background:#F95587}.normal{background:#A8A77A}.eau{background:#6390F0}.spectre{background:#735797}.tenebres{background:#705746}
+  .c{background:#20232d;border:1px solid #2d3140;border-radius:10px;padding:10px}
+  .lbl{font-size:10.5px;letter-spacing:.6px;text-transform:uppercase;color:#8b90a3;margin:6px 0 3px;display:block}
+  .grid{display:grid;grid-template-columns:1fr 44px 1fr;gap:8px;align-items:stretch}
+  .search{display:flex;gap:8px;margin-bottom:10px}
+  .search .in{flex:1;background:#20232d;border:1px solid #3a3f52;border-radius:8px;padding:8px 10px;color:#8b90a3}
+  .kbd{border:1px solid #3a3f52;border-radius:4px;padding:0 5px;font-size:11px;color:#8b90a3}
+  .pk{display:flex;gap:10px;align-items:center}
+  .spr{width:56px;height:56px;border-radius:50%;background:#2d3140;display:flex;align-items:center;justify-content:center;font-size:26px;flex:none}
+  .nm{font-size:16px;font-weight:700}.nm small{font-weight:400;color:#8b90a3;font-size:12px}
+  .muted{color:#8b90a3}
+  .chip{display:inline-block;background:#2a2e3b;border-radius:6px;padding:1px 7px;margin:1px;font-size:12px}
+  .chip.u{border-bottom:1px dotted #8b90a3}
+  .swap{display:flex;align-items:center;justify-content:center;font-size:18px;color:#8b90a3}
+  .speed{margin:8px 0;padding:7px 10px;border-radius:8px;background:#2f2a14;color:#ffd34d;font-weight:600;text-align:center}
+  .mv{display:grid;grid-template-columns:1fr 64px 40px 46px;gap:6px;padding:3px 8px;border-radius:6px;margin:2px 0;align-items:center}
+  .mv span:last-child{text-align:right;font-weight:700}
+  .m4{background:#174a2c;color:#8ff0b3}.m2{background:#1f3b2a;color:#7ee2a0}.m1{background:#262a36}.m05{background:#3b2326;color:#f09a9a}.m0{background:#262a36;color:#5f6475;text-decoration:line-through}
+  .cat{font-size:10px;padding:0 5px;border-radius:4px;text-align:center}.ph{background:#5b2b1f;color:#ffb199}.sp{background:#1f3657;color:#9cc4ff}
+  .def div{margin:2px 0}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+  .tera{float:right;font-size:11px;color:#8b90a3;border:1px dashed #3a3f52;border-radius:6px;padding:1px 6px}
+  .note{color:#8b90a3;font-size:11.5px;margin-top:6px}
+  .warn{color:#ffd34d}
+</style>
+
+<h2>L'écran Matchup en détail · v2</h2>
+<p class="subtitle">Version 2 : colonne de gauche = toi, colonne de droite = l&#39;adversaire, sur tout l&#39;écran. Regarde l'ordre des blocs et ce qu'il y a dedans : il manque quelque chose ? Il y a quelque chose de trop ?</p>
+
+<div class="app">
+  <div class="search"><div class="in">🔍 Taper un Pokémon (FR ou EN)… → Entrée = adversaire, Maj+Entrée = moi</div><span class="kbd" style="align-self:center">Ctrl K</span><div class="in" style="flex:none;color:#e8e9ee">⚙ Types manuels</div></div>
+
+  <div class="grid">
+    <div class="c">
+      <span class="lbl">Moi</span>
+      <div class="pk"><div class="spr">🐦</div><div><div class="nm">Corvaillus <small>N.84</small></div><span class="t vol">Vol</span><span class="t acier">Acier</span></div><span class="tera" style="margin-left:auto">Téra : —</span></div>
+      <span class="lbl">Talents</span><span class="chip u">Pression</span><span class="chip u">Tension</span><span class="chip u">Miroir Armure</span>
+      <span class="lbl">Stats au N.84 (PV · Atq · Déf · AtqSp · DéfSp · Vit)</span><span class="muted">302 · 207 · 237 · 141 · 207 · <b style="color:#e8e9ee">192</b></span>
+    </div>
+    <div class="swap">⇄</div>
+    <div class="c">
+      <span class="lbl">Adversaire</span>
+      <div class="pk"><div class="spr">🐉</div><div><div class="nm">Carchacrok <small>N.77</small></div><span class="t dragon">Dragon</span><span class="t sol">Sol</span></div><span class="tera" style="margin-left:auto">Téra possible : <span class="t acier">Acier</span><span class="t feu">Feu</span></span></div>
+      <span class="lbl">Talent probable</span><span class="chip u">Peau Dure</span>
+      <span class="lbl">Objets possibles</span><span class="chip">Orbe Vie</span><span class="chip">Bandeau Choix</span><span class="chip">Grosses Bottes</span>
+      <span class="lbl">Stats au N.77</span><span class="muted">282 · 248 · 194 · 155 · 171 · <b style="color:#e8e9ee">242</b></span>
+    </div>
+  </div>
+
+  <div class="speed">⚡ Carchacrok est plus rapide (242 contre 192), sauf Mouchoir Choix ou priorité</div>
+
+  <div class="two">
+    <div class="c">
+      <span class="lbl">Tes attaques → sur lui</span>
+      <div class="mv m1"><span>Rapace</span><span class="cat ph">Physique</span><span class="muted">120</span><span>×1</span></div>
+      <div class="mv m1"><span>Tête de Fer</span><span class="cat ph">Physique</span><span class="muted">80</span><span>×1</span></div>
+      <div class="mv m1"><span>Demi-Tour</span><span class="cat ph">Physique</span><span class="muted">70</span><span>×1</span></div>
+      <div class="mv m1"><span>Big Splash</span><span class="cat ph">Physique</span><span class="muted">80</span><span>×1</span></div>
+      <div class="note">Clique sur tes 4 vraies attaques pour masquer les autres · Statut : Gonflette, Atterrissage, Anti-Brume</div>
+    </div>
+    <div class="c">
+      <span class="lbl">Ses attaques possibles → sur toi</span>
+      <div class="mv m2"><span>Crocs Feu</span><span class="cat ph">Physique</span><span class="muted">65</span><span>×2</span></div>
+      <div class="mv m1"><span>Lame de Roc</span><span class="cat ph">Physique</span><span class="muted">100</span><span>×1</span></div>
+      <div class="mv m05"><span>Rafale Écailles</span><span class="cat ph">Physique</span><span class="muted">25×</span><span>×0.5</span></div>
+      <div class="mv m05"><span>Colère</span><span class="cat ph">Physique</span><span class="muted">120</span><span>×0.5</span></div>
+      <div class="mv m0"><span>Séisme</span><span class="cat ph">Physique</span><span class="muted">100</span><span>×0</span></div>
+      <div class="note">Statut : Danse-Lames · Piège de Roc · Picots</div>
+    </div>
+  </div>
+
+  <div class="two">
+    <div class="c def">
+      <span class="lbl">Ta défense (Vol / Acier)</span>
+      <div>Faible : <span class="t feu">Feu ×2</span><span class="t elec">Électrik ×2</span></div>
+      <div>Résiste : <span class="t plante">Plante ×¼</span><span class="t insecte">Insecte ×¼</span><span class="t normal">Normal</span><span class="t vol">Vol</span><span class="t psy">Psy</span><span class="t dragon">Dragon</span><span class="t acier">Acier</span><span class="t fee">Fée</span></div>
+      <div>Immunisé : <span class="t sol">Sol</span><span class="t poison">Poison</span></div>
+    </div>
+    <div class="c def">
+      <span class="lbl">Sa défense (Dragon / Sol)</span>
+      <div>Faible : <span class="t glace">Glace ×4</span><span class="t dragon">Dragon ×2</span><span class="t fee">Fée ×2</span></div>
+      <div>Résiste : <span class="t feu">Feu</span><span class="t poison">Poison</span><span class="t roche">Roche</span></div>
+      <div>Immunisé : <span class="t elec">Électrik</span></div>
+    </div>
+  </div>
+  <div class="note">Cliquer sur un nom de Pokémon ouvre sa <b>fiche complète</b> dans un panneau à droite. Survoler un talent ou une attaque affiche sa description. La sélection Téra recalcule la défense.</div>
+</div>

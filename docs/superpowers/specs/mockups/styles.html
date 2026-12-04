@@ -1,0 +1,71 @@
+<style>
+  .t{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;color:#fff;margin:1px;letter-spacing:.3px}
+  .dragon{background:#6F35FC}.sol{background:#E2BF65}.vol{background:#A98FF3}.acier{background:#B7B7CE}.feu{background:#EE8130}.roche{background:#B6A136}
+  .s{border-radius:10px;padding:14px;font-size:13px;line-height:1.5}
+  .s .pk{display:flex;gap:10px;align-items:center;margin-bottom:10px}
+  .s .spr{width:52px;height:52px;border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center;font-size:24px}
+  .s .mv{display:flex;justify-content:space-between;padding:4px 9px;border-radius:6px;margin:3px 0}
+  .s small{opacity:.7}
+
+  /* 1 sombre */
+  .dark{background:#16181f;color:#e8e9ee;font-family:system-ui,sans-serif}
+  .dark .card2{background:#20232d;border:1px solid #2d3140;border-radius:10px;padding:10px;margin-bottom:8px}
+  .dark .spr{background:#2d3140}
+  .dark .m2{background:#1f3b2a;color:#7ee2a0;font-weight:700}.dark .m1{background:#262a36}.dark .m0{background:#262a36;color:#666;text-decoration:line-through}.dark .m05{background:#3b2326;color:#f09a9a}
+  .dark .fast{color:#ffd34d;font-weight:700}
+
+  /* 2 clair */
+  .light{background:#f5f6fa;color:#1d2230;font-family:system-ui,sans-serif}
+  .light .card2{background:#fff;border-radius:12px;padding:10px;margin-bottom:8px;box-shadow:0 2px 8px rgba(30,40,80,.08)}
+  .light .spr{background:#eef0f7}
+  .light .m2{background:#e3f7e8;color:#167a35;font-weight:700}.light .m1{background:#f3f4f8}.light .m0{background:#f3f4f8;color:#aaa;text-decoration:line-through}.light .m05{background:#fdeaea;color:#b33}
+  .light .fast{color:#c77b00;font-weight:700}
+
+  /* 3 pokedex */
+  .dex{background:#c8102e;color:#1b1b1b;font-family:"Trebuchet MS",system-ui,sans-serif;border:3px solid #7a0a1c}
+  .dex .screen{background:#e9f3e4;border:3px solid #333;border-radius:8px;padding:10px}
+  .dex .card2{background:#fff;border:2px solid #333;border-radius:6px;padding:8px;margin-bottom:8px}
+  .dex .spr{background:#fff;border:2px solid #333}
+  .dex .m2{background:#9be28f;font-weight:700;border:1px solid #333}.dex .m1{background:#fff;border:1px solid #333}.dex .m0{background:#ccc;color:#777;text-decoration:line-through;border:1px solid #333}.dex .m05{background:#f6a5a5;border:1px solid #333}
+  .dex .lights{display:flex;gap:6px;margin-bottom:8px}.dex .lights i{width:12px;height:12px;border-radius:50%;border:2px solid #333;display:block}
+  .dex .fast{color:#c8102e;font-weight:700}
+</style>
+
+<h2>Quel style visuel ?</h2>
+<p class="subtitle">Même contenu dans les trois cas : un extrait de l'écran Matchup (Carchacrok adverse contre ton Corvaillus). Les vrais sprites Pokémon remplaceront les ronds.</p>
+
+<div class="cards">
+  <div class="card" data-choice="sombre" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="s dark">
+      <div class="card2"><div class="pk"><div class="spr">🐉</div><div><b>Carchacrok</b> <small>N.77</small><br><span class="t dragon">Dragon</span><span class="t sol">Sol</span></div></div>
+        <small>Vitesse</small> <span class="fast">242 ⚡ plus rapide que toi</span></div>
+      <div class="card2"><small>SES ATTAQUES POSSIBLES → SUR TOI</small>
+        <div class="mv m2">Crocs Feu <span>×2</span></div><div class="mv m1">Lame de Roc <span>×1</span></div><div class="mv m05">Colère <span>×0.5</span></div><div class="mv m0">Séisme <span>×0</span></div></div>
+    </div></div>
+    <div class="card-body"><h3>1 · Sombre et moderne</h3><p>Fond sombre et cartes contrastées, reposant pour les yeux et lisible d'un coup d'œil à côté de Showdown.</p></div>
+  </div>
+
+  <div class="card" data-choice="clair" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="s light">
+      <div class="card2"><div class="pk"><div class="spr">🐉</div><div><b>Carchacrok</b> <small>N.77</small><br><span class="t dragon">Dragon</span><span class="t sol">Sol</span></div></div>
+        <small>Vitesse</small> <span class="fast">242 ⚡ plus rapide que toi</span></div>
+      <div class="card2"><small>SES ATTAQUES POSSIBLES → SUR TOI</small>
+        <div class="mv m2">Crocs Feu <span>×2</span></div><div class="mv m1">Lame de Roc <span>×1</span></div><div class="mv m05">Colère <span>×0.5</span></div><div class="mv m0">Séisme <span>×0</span></div></div>
+    </div></div>
+    <div class="card-body"><h3>2 · Clair et épuré</h3><p>Fond clair, cartes blanches avec ombres douces. Le style est proche de l'interface claire de Showdown.</p></div>
+  </div>
+
+  <div class="card" data-choice="pokedex" onclick="toggleSelect(this)">
+    <div class="card-image"><div class="s dex">
+      <div class="lights"><i style="background:#4fc3f7;width:20px;height:20px"></i><i style="background:#f44"></i><i style="background:#fd3"></i><i style="background:#4c4"></i></div>
+      <div class="screen">
+      <div class="card2"><div class="pk"><div class="spr">🐉</div><div><b>Carchacrok</b> <small>N.77</small><br><span class="t dragon">Dragon</span><span class="t sol">Sol</span></div></div>
+        <small>Vitesse</small> <span class="fast">242 ⚡ plus rapide que toi</span></div>
+      <div class="card2" style="margin:0"><small>SES ATTAQUES POSSIBLES → SUR TOI</small>
+        <div class="mv m2">Crocs Feu <span>×2</span></div><div class="mv m1">Lame de Roc <span>×1</span></div><div class="mv m05">Colère <span>×0.5</span></div><div class="mv m0">Séisme <span>×0</span></div></div>
+      </div>
+    </div></div>
+    <div class="card-body"><h3>3 · Pokédex rétro</h3><p>Coque rouge, « écran » vert pâle et contours épais. Très thématique, mais l'interface prend plus de place.</p></div>
+  </div>
+</div>
+<p class="subtitle" style="margin-top:12px">Un mode clair/sombre basculable reste possible si tu hésites entre 1 et 2.</p>
