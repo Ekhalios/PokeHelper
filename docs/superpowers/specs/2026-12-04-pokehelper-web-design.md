@@ -26,10 +26,10 @@ Calculateur de dégâts, constructeur d'équipe, formats autres que `gen9randomb
 Site **statique** avec des **données précompilées au build**. Aucun appel d'API au moment de l'usage, à l'exception des images de sprites.
 
 ```
-scripts/build-data/      Script Node/TS : télécharge, fusionne, traduit, valide → src/data/*.json
+scripts/build-data/      Script Node/TS : télécharge, fusionne, traduit, valide → public/data/*.json
 src/lib/                 Logique pure (sans React), testée unitairement
 src/components/          Interface React
-src/data/                JSON générés (ignorés par git)
+public/data/             JSON générés (ignorés par git), chargés par fetch au démarrage
 .github/workflows/       Build + tests + déploiement GitHub Pages
 ```
 
@@ -48,7 +48,9 @@ src/data/                JSON générés (ignorés par git)
 | `@pkmn/dex` (npm, données Showdown, gén. 9) | Espèces et formes (types, stats de base, talents, poids, taille, évolutions), attaques (type, catégorie, puissance, précision, PP, priorité, drapeaux, effets secondaires), talents, objets, table des types, learnsets |
 | `https://pkmn.github.io/randbats/data/gen9randombattle.json` | Pour chaque Pokémon : niveau, rôles, attaques par rôle, talents, objets, types Téra, et EV/IV spécifiques éventuels |
 | CSV PokéAPI (`PokeAPI/pokeapi`, `data/v2/csv/`, langue `fr` = id 5) | Noms FR des espèces, formes, attaques, talents, objets et types, plus les descriptions officielles FR (attaques, talents, objets) |
-| `talents.json` existant (TyraDex, FR) | Description FR **prioritaire** pour les talents, plus précise que le texte officiel |
+| Textes FR écrits à la main dans `src/lib/abilityEffects.ts` | Description **précise** des talents qui modifient le calcul des types, affichée en plus du texte officiel |
+
+> Le `talents.json` de TyraDex a été écarté. Environ un tiers de ses descriptions ont des espaces manquants, conséquence d'un scraping HTML (« les capacités detype Sol.Immunité contre leschamps »). On utilise donc la description officielle FR de PokéAPI pour tous les talents, et nos propres textes précis pour ceux qui changent les types.
 
 `@pkmn/img` fournit les URL des sprites (serveur Showdown). En cas d'échec de chargement, on affiche une silhouette neutre.
 
@@ -95,7 +97,7 @@ Fonctions pures, sans React, chacune testée.
 
 - **`typeChart`** : efficacité d'un type d'attaque sur 1 ou 2 types défensifs (table gén. 9). Cas spéciaux : Lyophilisation super efficace sur Eau, Flying Press combinant deux types, Mille Flèches touchant Vol.
 - **`defense`** : pour des types défensifs, plus un talent et un Téra optionnels, renvoie les groupes ×4, ×2, ×½, ×¼ et ×0.
-  - Talents défensifs gérés (identifiants Showdown) : `levitate`, `waterabsorb`, `voltabsorb`, `lightningrod`, `motordrive`, `flashfire`, `sapsipper`, `stormdrain`, `dryskin`, `eartheater`, `wellbakedbody`, `windrider`, `thickfat`, `heatproof`, `waterbubble`, `purifyingsalt`, `filter`, `solidrock`, `prismarmor`, `wonderguard`, `terashell`.
+  - Talents défensifs gérés (identifiants Showdown) : `levitate`, `waterabsorb`, `voltabsorb`, `lightningrod`, `motordrive`, `flashfire`, `sapsipper`, `stormdrain`, `dryskin`, `eartheater`, `wellbakedbody`, `thickfat`, `heatproof`, `waterbubble`, `purifyingsalt`, `filter`, `solidrock`, `prismarmor`, `wonderguard`, `terashell`.
   - Talent offensif géré : `scrappy` et `mindseye` (Normal et Combat touchent Spectre).
 - **`stats`** : stats réelles au niveau donné. IV 31 et EV 84 par stat par défaut (Random Battle), nature neutre, avec prise en compte des `evs`/`ivs` du set s'ils sont présents.
   - PV = ⌊(2B+IV+⌊EV/4⌋)·N/100⌋+N+10
@@ -150,7 +152,7 @@ Le panneau s'ouvre par-dessus le Matchup et se ferme avec `Échap`.
 Elles s'affichent au survol de toute attaque, tout talent ou tout objet, partout sur le site. Un clic épingle l'infobulle, et `Échap` ou un clic ailleurs la ferme.
 
 - **Attaque** : type, catégorie, puissance, précision, PP, priorité, étiquettes, effets FR générés, description officielle.
-- **Talent** : description FR, mention « modifie le calcul des types » si c'est le cas, Pokémon de Random Battle qui ont ce talent.
+- **Talent** : description officielle FR, texte précis et mention « modifie le calcul des types » si c'est le cas, Pokémon de Random Battle qui ont ce talent.
 - **Objet** : description FR.
 
 ### 5.4 Persistance
