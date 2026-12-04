@@ -614,3 +614,51 @@ body:has(.in-extension) { min-width: 0; overflow: hidden; }
 .x-fchip.f-screen.f-me { border-color: color-mix(in srgb, var(--me) 60%, white); }
 .x-fchip.f-screen.f-them { border-color: color-mix(in srgb, var(--them) 60%, white); }
 @media (min-width: 560px) { .x-fchip { font-size: 12.5px; padding: 2px 10px; } }
+
+/* ── Switch depuis le panneau + carte d'aperçu au survol ── */
+.x-switch-note { font-style: normal; font-family: var(--body); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; margin-left: auto; animation: x-pop .2s ease-out; }
+.x-switch-note.pending { color: var(--gold); }
+.x-switch-note.ok { color: var(--good); }
+.x-switch-note.err { color: var(--bad); }
+.x-team h3 { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+.x-mate:not(:disabled):not(.v-active) { cursor: pointer; }
+.x-mate:not(:disabled):not(.v-active):active { transform: scale(.97); }
+.x-mate.pending { animation: x-pulse .8s ease-in-out infinite; }
+@keyframes x-pulse { 50% { box-shadow: 0 0 0 2px color-mix(in srgb, var(--gold) 60%, transparent); } }
+
+.x-mcard { position: fixed; z-index: 90; pointer-events: none; max-width: calc(100vw - 12px); padding: 10px 11px 9px; border-radius: 14px;
+  background: linear-gradient(160deg, color-mix(in srgb, var(--c1) 16%, #10131d) 0%, #0d0f17 55%), #0d0f17;
+  border: 1px solid color-mix(in srgb, var(--c1) 40%, rgba(255,255,255,.12)); box-shadow: 0 18px 50px rgba(0,0,0,.65), 0 0 0 1px rgba(0,0,0,.4);
+  font-size: 12px; color: var(--text); display: grid; gap: 6px; animation: x-card-in .16s var(--ease-out, ease-out); }
+@keyframes x-card-in { from { opacity: 0; transform: translateY(4px) scale(.98); } to { opacity: 1; transform: none; } }
+.x-mcard-head { display: grid; grid-template-columns: 64px 1fr; gap: 8px; align-items: center; }
+.x-mcard-sprite { width: 64px; height: 64px; object-fit: contain; filter: drop-shadow(0 4px 8px rgba(0,0,0,.5)); }
+.x-mcard-id b { font-family: var(--display); font-size: 16px; }
+.x-mcard-id small { color: var(--muted); }
+.x-mcard-types { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 3px 0 4px; }
+.x-mcard-tera { display: inline-flex; align-items: center; gap: 3px; color: var(--muted); font-size: 10.5px; margin-left: 4px; }
+.x-mcard .x-hp { display: flex; align-items: center; gap: 6px; }
+.x-mcard .x-hp > span { flex: 1; }
+.x-mcard .x-verdict { animation: none; }
+.x-mcard-speed { margin: 0; font-size: 11.5px; color: var(--gold); }
+.x-mcard-speed.slower { color: #ffb36b; }
+.x-mcard-kv { display: flex; flex-wrap: wrap; gap: 4px 14px; }
+.x-mcard-kv small { display: block; font-size: 9.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
+.x-mcard h4 { margin: 2px 0 0; font-family: var(--display); font-size: 11px; text-transform: uppercase; letter-spacing: .6px; color: var(--muted); }
+.x-mcard h4 span { text-transform: none; letter-spacing: 0; font-weight: 500; }
+.x-mcard-moves { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.x-mcard-moves li { display: grid; grid-template-columns: 16px 1fr 70px 52px 30px; align-items: center; gap: 5px; padding: 2px 6px; border-radius: 7px;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--t) 18%, transparent), transparent 70%); border-left: 2px solid var(--t); }
+.x-mcard-moves .x-tdot { width: 14px; height: 14px; }
+.x-mcard-moves .n { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; }
+.x-mcard-moves .d { font-family: var(--display); font-weight: 700; text-align: right; white-space: nowrap; }
+.x-mcard-moves em { font-style: normal; font-size: 10px; color: var(--gold); white-space: nowrap; }
+.x-mcard-moves .m { font-family: var(--display); font-weight: 700; text-align: center; font-size: 11px; }
+.x-mcard-moves .m-high .m, .x-mcard-moves .m-x4 .m { color: var(--good); }
+.x-mcard-moves .m-low .m, .x-mcard-moves .m0 .m { color: var(--bad); }
+.x-mcard-moves.threat .m-high .m, .x-mcard-moves.threat .m-x4 .m { color: var(--bad); }
+.x-mcard-moves.threat .m-low .m { color: var(--good); }
+.x-mcard-note { margin: 0; font-size: 11px; color: var(--muted); }
+.x-mcard-def > div { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 2px; }
+.x-mcard-def .x-k { margin-right: 4px; }
+.x-mcard-hint { margin: 2px 0 0; font-size: 10.5px; color: var(--muted); text-align: right; }

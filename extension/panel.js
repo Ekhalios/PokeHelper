@@ -27,10 +27,27 @@ function load(id) {
   }).catch(function () {});
 }
 
+function reply(msg) {
+  if (!frame.contentWindow) return;
+  try { frame.contentWindow.postMessage(msg, SITE_ORIGIN); } catch (e) { /* cadre en rechargement */ }
+}
+
+/* Switch demandé par un clic dans le site → onglet Showdown → résultat renvoyé au site. */
+function requestSwitch(d) {
+  var done = function (result) { reply({ source: 'pokehelper', type: 'action-result', action: 'switch', species: d.species, result: result }); };
+  if (tabId === null || typeof d.index !== 'number') return done({ ok: false, reason: 'nobattle' });
+  chrome.tabs.sendMessage(tabId, { type: 'pokehelper:switch', index: d.index, species: String(d.species || '') })
+    .then(function (result) { done(result || { ok: false, reason: 'noresponse' }); })
+    .catch(function () { done({ ok: false, reason: 'noresponse' }); });
+}
+
 window.addEventListener('message', function (e) {
-  if (e.origin === SITE_ORIGIN && e.source === frame.contentWindow && e.data && e.data.source === 'pokehelper-site' && e.data.type === 'ready') {
+  if (e.origin !== SITE_ORIGIN || e.source !== frame.contentWindow || !e.data || e.data.source !== 'pokehelper-site') return;
+  if (e.data.type === 'ready') {
     siteReady = true;
     send();
+  } else if (e.data.type === 'switch') {
+    requestSwitch(e.data);
   }
 });
 

@@ -20,6 +20,8 @@ export interface TeamOption extends Assessment {
   mon: SnapshotTeamMon;
   side: Side;
   pokemonId: string | null;
+  /** Matchup complet contre l'adversaire actuel (pour la carte d'aperçu). */
+  view: MatchupView | null;
 }
 
 function maxDamage(attack: AttackView | null, onlyIds: string[] = []): number | null {
@@ -58,9 +60,9 @@ export function evaluateTeam(data: GameData, team: SnapshotTeamMon[], them: Side
   return team.map((mon, index) => {
     const side = teamMemberSide(data, mon);
     if (mon.fainted || !side.pokemonId || !them.pokemonId) {
-      return { index, mon, side, pokemonId: side.pokemonId, taken: null, dealt: null, faster: null, verdict: null };
+      return { index, mon, side, pokemonId: side.pokemonId, view: null, taken: null, dealt: null, faster: null, verdict: null };
     }
     const view = computeMatchup(data, { me: side, them, field });
-    return { index, mon, side, pokemonId: side.pokemonId, ...assessView(view, side) };
+    return { index, mon, side, pokemonId: side.pokemonId, view, ...assessView(view, side) };
   });
 }

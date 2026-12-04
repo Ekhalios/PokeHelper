@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { acceptMessage, isExtensionMode, toFeedState } from './useExtensionFeed';
+import { acceptActionResult, acceptMessage, isExtensionMode, toFeedState } from './useExtensionFeed';
 
 const parent = {};
 const snapshot = { v: 1, roomId: 'r', turn: 2, format: '', me: null, them: null, field: { weather: '', terrain: '', screens: false } };
@@ -27,4 +27,13 @@ it('toFeedState et isExtensionMode', () => {
   expect(toFeedState(snapshot as never).status).toBe('battle');
   expect(isExtensionMode('?mode=extension')).toBe(true);
   expect(isExtensionMode('')).toBe(false);
+});
+
+it('acceptActionResult lit le résultat d’un switch, et seulement lui', () => {
+  const data = { source: 'pokehelper', type: 'action-result', action: 'switch', species: 'Weavile', result: { ok: false, reason: 'trapped' } };
+  expect(acceptActionResult(msg({ data }), parent, false)).toEqual({ species: 'Weavile', ok: false, reason: 'trapped' });
+  expect(acceptActionResult(msg({ data, origin: 'https://evil.example' }), parent, false)).toBeUndefined();
+  expect(acceptActionResult(msg(), parent, false)).toBeUndefined();
+  // Un résultat d'action n'est jamais pris pour un instantané de combat.
+  expect(acceptMessage(msg({ data }), parent, false)).toBeUndefined();
 });

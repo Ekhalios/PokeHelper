@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type CSSProperties } from 'react';
-import { isExtensionMode, useExtensionFeed, type FeedState } from '../hooks/useExtensionFeed';
+import { isExtensionMode, useExtensionFeed, useSwitchAction, type FeedState } from '../hooks/useExtensionFeed';
 import { useMatchupState } from '../hooks/useMatchupState';
 import { computeMatchup } from '../lib/matchup';
 import { buildIndex } from '../lib/search';
@@ -42,17 +42,13 @@ export function MatchupScreen({ data, storage, extension = isExtensionMode() }: 
     if (snapshot) dispatch({ type: 'replace', state: snapshotToState(data, snapshot) });
   }, [snapshot, data, dispatch]);
   const index = useMemo(() => buildIndex(data), [data]);
-  // Mon équipe (mode extension, mes propres combats) et aperçu d'un switch au clic.
+  // Mon équipe (mode extension, mes propres combats) : survol = aperçu, clic = switch sur Showdown.
   const team = useMemo(
     () => (snapshot?.team ? evaluateTeam(data, snapshot.team, state.them, state.field) : null),
     [snapshot, data, state.them, state.field],
   );
-  const [previewIndex, setPreviewIndex] = useState<number | null>(null);
-  const activeSpecies = snapshot?.me?.species ?? null;
-  useEffect(() => { setPreviewIndex(null); }, [activeSpecies]);
-  const preview = previewIndex !== null && team?.[previewIndex] && !team[previewIndex].mon.active ? team[previewIndex] : null;
-  const shownState = useMemo(() => (preview ? { ...state, me: preview.side } : state), [state, preview]);
-  const view = useMemo(() => computeMatchup(data, shownState), [data, shownState]);
+  const switcher = useSwitchAction(extension);
+  const view = useMemo(() => computeMatchup(data, state), [data, state]);
   const [panelId, setPanelId] = useState<string | null>(null);
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') setPanelId(null); };
@@ -72,9 +68,8 @@ export function MatchupScreen({ data, storage, extension = isExtensionMode() }: 
       <div className="backdrop" aria-hidden />
       {extension ? (
         <ExtensionLayout
-          data={data} state={shownState} view={view} feed={feed} index={index} dispatch={dispatch} onOpen={setPanelId}
-          team={team} previewIndex={preview ? previewIndex : null}
-          onPreview={(i) => setPreviewIndex((cur) => (cur === i || team?.[i]?.mon.active ? null : i))}
+          data={data} state={state} view={view} feed={feed} index={index} dispatch={dispatch} onOpen={setPanelId}
+          team={team} switcher={switcher}
         />
       ) : (<>
       {feed && <LiveBanner feed={feed} />}

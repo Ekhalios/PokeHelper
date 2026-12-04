@@ -131,9 +131,9 @@ export function computeDamage(attacker: Combatant, defender: Combatant, moveEn: 
 
 /** Libellé FR du risque de K.O. */
 export function koLabel(r: Pick<DamageResult, 'koHits' | 'koChance'>): string | null {
-  if (!r.koHits) return null;
+  if (!r.koHits || r.koChance === 0) return null;
   const sure = r.koChance === null || r.koChance >= 0.999;
-  const pct = r.koChance === null ? '' : ` (${Math.round(r.koChance * 100)} %)`;
+  const pct = r.koChance === null ? '' : r.koChance < 0.005 ? ' (<1 %)' : ` (${Math.round(r.koChance * 100)} %)`;
   if (r.koHits === 1) return sure ? 'KO direct' : `KO possible${pct}`;
   return sure ? `KO en ${r.koHits}` : `KO en ${r.koHits}${pct}`;
 }

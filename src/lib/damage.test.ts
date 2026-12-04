@@ -50,6 +50,8 @@ it('koLabel', () => {
   expect(koLabel({ koHits: 2, koChance: 1 })).toBe('KO en 2');
   expect(koLabel({ koHits: 3, koChance: 0.5 })).toBe('KO en 3 (50 %)');
   expect(koLabel({ koHits: null, koChance: null })).toBeNull();
+  expect(koLabel({ koHits: 3, koChance: 0.001 })).toBe('KO en 3 (<1 %)');
+  expect(koLabel({ koHits: 3, koChance: 0 })).toBeNull();
 });
 
 describe('conditions du terrain', () => {

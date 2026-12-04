@@ -5,7 +5,9 @@ Affiche PokeHelper dans un panneau latéral pendant tes combats sur `play.pokemo
 - le Pokémon adverse (ce qu'il a révélé filtre ses sets Random Battle) ;
 - les dégâts dans les deux sens, en tenant compte des PV, des boosts et du statut.
 
-L'extension **lit seulement** le combat : elle n'envoie rien à Showdown et ne joue jamais à ta place.
+L'extension **lit** le combat. Elle n'agit qu'à ton clic : cliquer sur un Pokémon de « Ton équipe » appuie sur le vrai bouton de switch de Showdown (qui garde ses règles : piégé, K.O., pas ton tour…). Elle ne joue jamais toute seule. Survoler un Pokémon affiche sa carte d'aperçu contre l'adversaire.
+
+Après une mise à jour de l'extension, recharge aussi l'onglet Showdown (sinon le switch répond « recharge l'onglet Showdown »).
 
 ## Installation (une seule fois)
 1. Télécharge le dépôt (bouton **Code → Download ZIP** sur GitHub, puis dézippe), ou garde ton clone local.

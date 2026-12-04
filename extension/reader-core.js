@@ -1,6 +1,6 @@
 /*
  * PokeHelper — lecture du combat Showdown (ancien client, window.app).
- * Ne fait que LIRE l'état affiché : aucune action dans le combat.
+ * Ne fait que LIRE l'état affiché (les actions, au clic de l'utilisateur, sont dans actions.js).
  * Expose globalThis.PokeHelperReader.readSnapshot(app) → instantané v1 | null.
  */
 (function (root) {

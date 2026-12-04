@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react';
-import type { FeedState } from '../hooks/useExtensionFeed';
+import type { FeedState, useSwitchAction } from '../hooks/useExtensionFeed';
+import { createPortal } from 'react-dom';
 import { koLabel, type DamageResult } from '../lib/damage';
 import type { DefenseSummary } from '../lib/defense';
 import { formatMult } from '../lib/format';
@@ -255,12 +256,12 @@ const MATCHUP_FR = { good: 'Bon matchup', ok: 'Matchup moyen', bad: 'Mauvais mat
 const SHORT_FR = { good: 'Bon', ok: 'Moyen', bad: 'Risqué' } as const;
 const dmgText = (n: number) => (n >= 100 ? 'KO' : `${Math.round(n)} %`);
 
-/** Bilan du Pokémon affiché : dégâts max reçus / infligés et verdict du matchup. */
-function MatchupVerdict({ a, meName, themName, preview }: { a: Assessment; meName: string; themName: string; preview: boolean }) {
+/** Bilan du Pokémon en jeu : dégâts max reçus / infligés et verdict du matchup. */
+function MatchupVerdict({ a, meName, themName }: { a: Assessment; meName: string; themName: string }) {
   if (!a.verdict || a.taken === null || a.dealt === null) return null;
   return (
     <div className={`x-verdict v-${a.verdict}`} role="status" aria-label={`${MATCHUP_FR[a.verdict]} pour ${meName}`}>
-      <b className="x-verdict-tag">{preview ? `Si tu switches : ${VERDICT_FR[a.verdict]}` : MATCHUP_FR[a.verdict]}</b>
+      <b className="x-verdict-tag">{MATCHUP_FR[a.verdict]}</b>
       <span className="x-verdict-n" title={`Le pire coup de ${themName} sur ${meName}`}>
         <i className="in">Reçoit</i> jusqu'à <b>{dmgText(a.taken)}</b>
       </span>
@@ -271,33 +272,168 @@ function MatchupVerdict({ a, meName, themName, preview }: { a: Assessment; meNam
   );
 }
 
-function TeamBar({ data, team, previewIndex, onPreview, themName, activeName, activeAssess }: {
-  data: GameData; team: TeamOption[]; previewIndex: number | null; onPreview: (i: number) => void; themName: string; activeName: string;
-  activeAssess: Assessment | null;
+const SWITCH_ERRORS: Record<string, string> = {
+  notnow: "Showdown n'attend pas de choix (attends ton tour)",
+  trapped: 'ton Pokémon est piégé',
+  active: 'il est déjà en jeu',
+  fainted: 'il est K.O.',
+  changed: "l'équipe a changé, réessaie",
+  nobattle: 'aucun combat à toi dans cet onglet',
+  noresponse: "recharge l'onglet Showdown (extension mise à jour)",
+};
+
+const CARD_WIDTH = 340;
+type CardPos = { left: number; top?: number; bottom?: number };
+
+/** Place la carte sous la vignette, ou au-dessus s'il y a plus de place, sans sortir de la fenêtre. */
+function cardPosition(rect: DOMRect): CardPos {
+  const left = Math.max(6, Math.min(rect.left + rect.width / 2 - CARD_WIDTH / 2, window.innerWidth - CARD_WIDTH - 6));
+  const below = window.innerHeight - rect.bottom;
+  return below >= rect.top ? { left, top: rect.bottom + 6 } : { left, bottom: window.innerHeight - rect.top + 6 };
+}
+
+/** Carte d'aperçu d'un Pokémon de mon équipe contre l'adversaire actuel. */
+function MateCard({ t, data, themName, pos }: { t: TeamOption; data: GameData; themName: string; pos: CardPos }) {
+  const v = t.view;
+  const p = t.pokemonId ? data.pokemon[t.pokemonId] : null;
+  if (!v || !p) return null;
+  const [c1, c2] = typeColors(p.types);
+  const mine = v.myAttacks ? v.myAttacks.damaging.filter((l) => !t.side.pinned.length || t.side.pinned.includes(l.moveId)) : [];
+  const status = v.myAttacks ? v.myAttacks.status.filter((id) => !t.side.pinned.length || t.side.pinned.includes(id)) : [];
+  const threats = v.theirAttacks
+    ? [...v.theirAttacks.damaging].filter((l) => (l.damage?.maxPct ?? 0) > 0).sort((a, b) => (b.damage?.maxPct ?? 0) - (a.damage?.maxPct ?? 0)).slice(0, 2)
+    : [];
+  const ability = t.side.activeAbility ?? v.me.activeAbility;
+  const item = t.side.live?.item;
+  const tera = t.mon.teraType && t.mon.teraType in TYPE_INFO ? (t.mon.teraType as keyof typeof TYPE_INFO) : null;
+  const hp = t.mon.hpPercent;
+  return createPortal(
+    <div className={`x-mcard v-${t.verdict ?? 'none'}`} style={{ ...pos, width: CARD_WIDTH, '--c1': c1, '--c2': c2 } as CSSProperties} role="tooltip">
+      <div className="x-mcard-head">
+        <Sprite className="x-mcard-sprite" src={p.sprite} fallback={p.spriteStatic} />
+        <div className="x-mcard-id">
+          <b>{p.name}</b> <small>N.{t.mon.level}</small>
+          <div className="x-mcard-types">
+            {p.types.map((ty) => <TypeBadge key={ty} type={ty} small />)}
+            {tera && <span className="x-mcard-tera">Téra <TypeBadge type={tera} small /></span>}
+          </div>
+          <div className={`x-hp ${hp > 50 ? 'ok' : hp > 20 ? 'mid' : 'low'}`}><span><i style={{ width: `${hp}%` }} /></span><b>{pct(hp)} %</b>
+            {t.mon.status && <span className={`cond st-${t.mon.status}`}>{STATUS_FR[t.mon.status] ?? t.mon.status}</span>}
+          </div>
+        </div>
+      </div>
+
+      {t.verdict && t.taken !== null && t.dealt !== null && (
+        <div className={`x-verdict v-${t.verdict}`}>
+          <b className="x-verdict-tag">{VERDICT_FR[t.verdict]}</b>
+          <span className="x-verdict-n"><i className="in">Reçoit</i> <b>{dmgText(t.taken)}</b></span>
+          <span className="x-verdict-n"><i className="out">Inflige</i> <b>{dmgText(t.dealt)}</b></span>
+        </div>
+      )}
+      {v.speed && (
+        <p className={`x-mcard-speed ${v.speed.result}`}>
+          ⚡ {v.speed.result === 'faster' ? 'Plus rapide' : v.speed.result === 'slower' ? 'Plus lent' : 'Même vitesse'} que {themName} ({v.speed.mine} contre {v.speed.theirs})
+        </p>
+      )}
+
+      <div className="x-mcard-kv">
+        {ability && <span><small>Talent</small>{data.abilities[ability]?.name ?? ability}</span>}
+        {item && <span><small>Objet</small>{data.items[item]?.name ?? item}</span>}
+      </div>
+
+      {mine.length > 0 && (
+        <>
+          <h4>Ses attaques <span>→ {themName}</span></h4>
+          <ul className="x-mcard-moves">
+            {mine.map((l) => {
+              const mv = data.moves[l.moveId];
+              const ko = l.damage ? koLabel(l.damage) : null;
+              return (
+                <li key={l.moveId} className={multClass(l.multiplier)} style={{ '--t': TYPE_INFO[mv.type].color } as CSSProperties}>
+                  <TypeIcon type={mv.type} className="x-tdot" />
+                  <span className="n">{mv.name}</span>
+                  <span className="d">{l.damage && l.damage.maxPct > 0 ? `${Math.round(l.damage.minPct)}–${Math.round(l.damage.maxPct)} %` : '—'}</span>
+                  <em>{ko ? ko.replace('KO en ', 'KO ').replace('KO possible', 'KO?') : ''}</em>
+                  <span className="m">{formatMult(l.multiplier)}</span>
+                </li>
+              );
+            })}
+          </ul>
+          {status.length > 0 && <p className="x-mcard-note">Statut : {status.map((id) => data.moves[id]?.name ?? id).join(', ')}</p>}
+        </>
+      )}
+
+      {threats.length > 0 && (
+        <>
+          <h4>Danger <span>← {themName}</span></h4>
+          <ul className="x-mcard-moves threat">
+            {threats.map((l) => {
+              const mv = data.moves[l.moveId];
+              const ko = l.damage ? koLabel(l.damage) : null;
+              return (
+                <li key={l.moveId} className={multClass(l.multiplier)} style={{ '--t': TYPE_INFO[mv.type].color } as CSSProperties}>
+                  <TypeIcon type={mv.type} className="x-tdot" />
+                  <span className="n">{mv.name}</span>
+                  <span className="d">{`${Math.round(l.damage!.minPct)}–${Math.round(l.damage!.maxPct)} %`}</span>
+                  <em>{ko ? ko.replace('KO en ', 'KO ').replace('KO possible', 'KO?') : ''}</em>
+                  <span className="m">{formatMult(l.multiplier)}</span>
+                </li>
+              );
+            })}
+          </ul>
+        </>
+      )}
+
+      {v.me.defense && (v.me.defense.weak.length > 0 || v.me.defense.immune.length > 0) && (
+        <div className="x-mcard-def">
+          {v.me.defense.weak.length > 0 && <div><span className="x-k weak">Faible</span><Tiles items={v.me.defense.weak} kind="weak" /></div>}
+          {v.me.defense.immune.length > 0 && <div><span className="x-k immune">Immun.</span><Tiles items={v.me.defense.immune.map((ty) => ({ type: ty, mult: 0 }))} kind="immune" /></div>}
+        </div>
+      )}
+      <p className="x-mcard-hint">Clic : switcher sur {p.name}</p>
+    </div>,
+    document.body,
+  );
+}
+
+type Switcher = ReturnType<typeof useSwitchAction>;
+
+function TeamBar({ data, team, themName, activeAssess, switcher }: {
+  data: GameData; team: TeamOption[]; themName: string; activeAssess: Assessment; switcher?: Switcher;
 }) {
+  const [hover, setHover] = useState<{ index: number; pos: CardPos } | null>(null);
+  const nameOf = (species: string) => {
+    const t = team.find((m) => m.mon.species === species);
+    return (t?.pokemonId && data.pokemon[t.pokemonId]?.name) || species;
+  };
+  const r = switcher?.result;
   return (
     <section className="x-panel x-team" aria-label="Ton équipe">
       <h3>
         Ton équipe <span>→ contre {themName}</span>
-        {previewIndex !== null && <em className="x-preview-note">Aperçu · clique à nouveau pour revenir à {activeName}</em>}
+        {switcher?.pending && <em className="x-switch-note pending">Switch vers {nameOf(switcher.pending)}…</em>}
+        {!switcher?.pending && r && (r.ok
+          ? <em className="x-switch-note ok">✓ Switch envoyé : {nameOf(r.species)}</em>
+          : <em className="x-switch-note err">Switch impossible : {SWITCH_ERRORS[r.reason ?? ''] ?? r.reason ?? 'erreur'}</em>)}
       </h3>
-      <div className="x-mates">
+      <div className="x-mates" onMouseLeave={() => setHover(null)}>
         {team.map((raw) => {
           // Le Pokémon en jeu : bilan avec son état réel (boosts, objet révélé…).
-          const t = raw.mon.active && activeAssess ? { ...raw, ...activeAssess } : raw;
+          const t = raw.mon.active ? { ...raw, ...activeAssess } : raw;
           const p = t.pokemonId ? data.pokemon[t.pokemonId] : null;
           const name = p?.name ?? t.mon.species;
+          const canSwitch = !t.mon.active && !t.mon.fainted && !!switcher;
           const label = t.mon.fainted ? 'K.O.' : t.mon.active ? `En jeu${t.verdict ? ` · ${SHORT_FR[t.verdict]}` : ''}` : t.verdict ? VERDICT_FR[t.verdict] : '—';
-          const cls = `x-mate v-${t.mon.fainted ? 'ko' : t.mon.active ? 'active' : t.verdict ?? 'none'}${previewIndex === t.index ? ' preview' : ''}`;
+          const cls = `x-mate v-${t.mon.fainted ? 'ko' : t.mon.active ? 'active' : t.verdict ?? 'none'}${switcher?.pending === t.mon.species ? ' pending' : ''}`;
           return (
             <button
               key={t.index}
               type="button"
               className={cls}
               disabled={t.mon.fainted}
-              onClick={() => onPreview(t.index)}
-              aria-pressed={previewIndex === t.index}
-              title={t.taken !== null && t.dealt !== null ? `${name} : subit jusqu'à ${pct(t.taken)} %, inflige jusqu'à ${pct(t.dealt)} %${t.faster ? ', plus rapide' : ''}` : name}
+              aria-label={canSwitch ? `Switcher sur ${name}` : name}
+              onClick={() => { if (canSwitch) { setHover(null); switcher!.requestSwitch(t.index, t.mon.species); } }}
+              onMouseEnter={(e) => { if (!t.mon.active && !t.mon.fainted) setHover({ index: t.index, pos: cardPosition(e.currentTarget.getBoundingClientRect()) }); else setHover(null); }}
             >
               {p && <Sprite key={p.id} className="x-mate-sprite" src={p.spriteStatic} fallback={p.spriteStatic} />}
               <span className="x-mate-name">{name}</span>
@@ -310,6 +446,7 @@ function TeamBar({ data, team, previewIndex, onPreview, themName, activeName, ac
           );
         })}
       </div>
+      {hover && team[hover.index] && <MateCard t={team[hover.index]} data={data} themName={themName} pos={hover.pos} />}
     </section>
   );
 }
@@ -323,12 +460,11 @@ interface Props {
   dispatch: Dispatch<MatchupAction>;
   onOpen: (id: string) => void;
   team?: TeamOption[] | null;
-  previewIndex?: number | null;
-  onPreview?: (index: number) => void;
+  switcher?: Switcher;
 }
 
 /** Mise en page compacte du panneau de l'extension : tout tient sans défiler. */
-export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOpen, team, previewIndex = null, onPreview }: Props) {
+export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOpen, team, switcher }: Props) {
   const { ref, scale, height } = useFitToHeight(view);
   const meName = view.me.pokemon?.name ?? 'Toi';
   const themName = view.them.pokemon?.name ?? "L'adversaire";
@@ -358,16 +494,11 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
         <CompactSide sideKey="them" side={state.them} view={view.them} data={data} dispatch={dispatch} onOpen={onOpen} />
       </div>
 
-      {team && team.length > 0 && onPreview && (
-        <TeamBar
-          data={data} team={team} previewIndex={previewIndex} onPreview={onPreview}
-          themName={themName}
-          activeName={(() => { const a = team.find((t) => t.mon.active); return a?.pokemonId ? data.pokemon[a.pokemonId].name : 'ton Pokémon'; })()}
-          activeAssess={previewIndex === null ? assess : null}
-        />
+      {team && team.length > 0 && (
+        <TeamBar data={data} team={team} themName={themName} activeAssess={assess} switcher={switcher} />
       )}
 
-      <MatchupVerdict a={assess} meName={meName} themName={themName} preview={previewIndex !== null} />
+      <MatchupVerdict a={assess} meName={meName} themName={themName} />
 
       {speed && (
         <div className={`x-speed ${speed.result}`} role="status" aria-label={verdict ?? undefined}>
