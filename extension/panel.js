@@ -5,9 +5,18 @@ var SITE_URL = SITE_ORIGIN + '/PokeHelper/?mode=extension';
 var frame = document.getElementById('app');
 var latest = null;
 var tabId = null;
+// Le site n'est joignable qu'une fois chargé dans le cadre : avant, le cadre contient une
+// page vide de l'extension et Chrome refuse l'envoi. Le site se signale par un message « ready ».
+var siteReady = false;
 
 function send() {
-  if (frame.contentWindow) frame.contentWindow.postMessage({ source: 'pokehelper', payload: latest }, SITE_ORIGIN);
+  if (!siteReady || !frame.contentWindow) return;
+  try {
+    frame.contentWindow.postMessage({ source: 'pokehelper', payload: latest }, SITE_ORIGIN);
+  } catch (e) {
+    // Le cadre est en train de (re)charger : le site renverra « ready » une fois prêt.
+    siteReady = false;
+  }
 }
 
 function load(id) {
@@ -19,7 +28,10 @@ function load(id) {
 }
 
 window.addEventListener('message', function (e) {
-  if (e.origin === SITE_ORIGIN && e.data && e.data.source === 'pokehelper-site' && e.data.type === 'ready') send();
+  if (e.origin === SITE_ORIGIN && e.source === frame.contentWindow && e.data && e.data.source === 'pokehelper-site' && e.data.type === 'ready') {
+    siteReady = true;
+    send();
+  }
 });
 
 chrome.runtime.onMessage.addListener(function (msg) {
@@ -35,5 +47,4 @@ chrome.tabs.query({ active: true, currentWindow: true }).then(function (tabs) {
   if (tabs[0]) load(tabs[0].id);
 });
 
-frame.addEventListener('load', send);
 frame.src = SITE_URL;
