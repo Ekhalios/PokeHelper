@@ -98,6 +98,7 @@ export function describeMove(m: RawMove): string[] {
   return out;
 }
 
-export function moveTags(flags: Record<string, unknown>): string[] {
-  return TAGS.filter(([flag]) => flags[flag]).map(([, label]) => label);
+export function moveTags(flags: object): string[] {
+  const f = flags as Record<string, unknown>;
+  return TAGS.filter(([flag]) => f[flag]).map(([, label]) => label);
 }

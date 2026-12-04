@@ -89,7 +89,7 @@ export async function assemble(
 
   // Espèces
   const species = [...dex.species.all()].filter(keepSpecies);
-  const included = new Set(species.map((s) => s.id));
+  const included = new Set<string>(species.map((s) => s.id));
   const evoLabel = (s: Species): string | null => {
     if (!s.prevo) return null;
     const item = s.evoItem ? items[toId(s.evoItem)]?.name ?? s.evoItem : null;
@@ -116,9 +116,9 @@ export async function assemble(
       nameEn: s.name,
       types: s.types as TypeId[],
       baseStats: { ...s.baseStats },
-      abilities: [s.abilities[0], s.abilities[1]].filter((a): a is string => !!a).map(toId),
+      abilities: [s.abilities[0], s.abilities[1]].filter((a) => !!a).map((a) => toId(String(a))),
       hiddenAbility: s.abilities.H ? toId(s.abilities.H) : null,
-      heightm: s.heightm,
+      heightm: fr.heightm(s.id, s.num) ?? 0,
       weightkg: s.weightkg,
       genus: fr.genus(s.num) ?? '',
       gen: genOf(s.num),

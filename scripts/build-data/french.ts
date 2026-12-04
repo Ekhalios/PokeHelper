@@ -1,7 +1,7 @@
 import { toId } from '../../src/lib/text';
 
 export const CSV_FILES = [
-  'pokemon_species_names', 'pokemon_forms', 'pokemon_form_names',
+  'pokemon', 'pokemon_species_names', 'pokemon_forms', 'pokemon_form_names',
   'moves', 'move_names', 'move_flavor_text',
   'abilities', 'ability_names', 'ability_flavor_text',
   'items', 'item_names', 'item_flavor_text',
@@ -19,6 +19,8 @@ export interface French {
   abilityDesc(id: string): string | undefined;
   itemName(id: string): string | undefined;
   itemDesc(id: string): string | undefined;
+  /** Taille en mètres (donnée PokéAPI, absente de @pkmn/dex). */
+  heightm(showdownId: string, num: number): number | undefined;
 }
 
 /** Formes Showdown dont l'identifiant ne correspond pas à celui de PokéAPI. */
@@ -97,6 +99,13 @@ function applyOverrides(ids: Map<string, string>, overrides: Record<string, stri
 
 export function buildFrench(t: CsvTables): French {
   const speciesNames = namesBy(t.pokemon_species_names, 'pokemon_species_id');
+  const heightByIdent = new Map<string, number>();
+  const heightBySpecies = new Map<string, number>();
+  for (const r of t.pokemon ?? []) {
+    const h = Number(r.height) / 10;
+    if (!heightByIdent.has(toId(r.identifier))) heightByIdent.set(toId(r.identifier), h);
+    if (r.is_default === '1') heightBySpecies.set(r.species_id, h);
+  }
   const genera = namesBy(t.pokemon_species_names, 'pokemon_species_id', 'genus');
   const formIds = identToId(t.pokemon_forms);
   const formNames = namesBy(t.pokemon_form_names, 'pokemon_form_id', 'pokemon_name');
@@ -137,5 +146,6 @@ export function buildFrench(t: CsvTables): French {
     abilityDesc: via(abilityIds, abilityDescs),
     itemName: via(itemIds, itemNames),
     itemDesc: via(itemIds, itemDescs),
+    heightm: (sid, num) => heightByIdent.get(sid) ?? heightBySpecies.get(String(num)),
   };
 }

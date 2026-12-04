@@ -13,6 +13,7 @@ const fakeFr = (overrides: Partial<French> = {}): French => ({
   abilityDesc: () => 'desc',
   itemName: (id) => `fr-${id}`,
   itemDesc: () => 'desc',
+  heightm: () => 1.9,
   ...overrides,
 });
 
