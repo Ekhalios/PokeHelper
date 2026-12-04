@@ -491,3 +491,57 @@ body:has(.in-extension) { min-width: 0; overflow: hidden; }
 .x-move { grid-template-columns: 1fr 8px 16px 96px 34px; }
 .x-move .cat-icon { width: 16px; height: 16px; border-radius: 4px; }
 .x-move .cat-icon svg { width: 11px; height: 11px; }
+
+/* Lignes d'attaque : pastille de type en étroit, badge + puissance en large */
+.x-move { grid-template-columns: 1fr 8px 16px 96px 34px; }
+.x-move .type-badge, .x-move .x-pow { display: none; }
+.x-pow { font-family: var(--display); color: var(--muted); font-size: 11px; text-align: right; }
+
+/* ---------- panneau large (≥ 560 px) : plus grand et plus lisible ---------- */
+@media (min-width: 560px) {
+  .x-root { padding: 8px 10px 10px; gap: 7px; font-size: 14px; }
+  .x-root h3 { font-size: 12px; margin-bottom: 5px; }
+  .x-bar .search input, .x-swap, .x-status { height: 36px; }
+  .x-status { font-size: 13px; }
+  .x-bar .search input { font-size: 14px; }
+  .x-sides, .x-defs { gap: 8px; }
+  .x-side { padding: 8px 11px 9px; border-radius: 14px; }
+  .x-stage { width: 84px; height: 74px; }
+  .x-stage::before { width: 78px; height: 18px; }
+  .x-sprite { max-width: 88px; max-height: 78px; }
+  .x-sprite.pixel { width: 76px; height: 76px; }
+  .x-name { font-size: 20px; }
+  .x-lvl { font-size: 12px; }
+  .x-hp { font-size: 12px; }
+  .x-hp > span { height: 7px; }
+  .x-types .type-badge.small, .x-line .type-badge.small { font-size: 11.5px; padding: 1px 8px; }
+  .x-types .cond { font-size: 11px; }
+  .x-line { margin-top: 4px; gap: 3px; }
+  .x-k { font-size: 10.5px; }
+  .x-chip { font-size: 12.5px; padding: 1px 7px; }
+  .x-stats { gap: 3px 10px; margin-top: 6px; }
+  .x-stat { font-size: 12px; padding-bottom: 3px; }
+  .x-stat-k { font-size: 10.5px; }
+  .x-stat b { font-size: 13px; }
+  .x-stat i { height: 3px; }
+  .x-speed { font-size: 14px; padding: 5px 11px; }
+  .x-speed span, .x-speed small { font-size: 12.5px; }
+  .x-note, .x-status-moves { font-size: 12.5px; }
+  .x-panel { padding: 8px 10px 9px; border-radius: 14px; }
+  .x-moves { gap: 3px; }
+  .x-move { grid-template-columns: 1fr 74px 18px 34px 132px 44px; min-height: 30px; padding: 3px 8px 3px 11px; gap: 8px; border-radius: 9px; }
+  .x-move .x-tdot { display: none; }
+  .x-move .type-badge, .x-move .x-pow { display: inline-flex; }
+  .x-move .type-badge { justify-content: center; font-size: 11px; }
+  .x-move .x-pow { display: block; font-size: 13px; }
+  .x-move .cat-icon { width: 18px; height: 18px; }
+  .x-move .cat-icon svg { width: 13px; height: 13px; }
+  .x-mname small { font-size: 12px; }
+  .x-dmg { font-size: 14px; gap: 6px; }
+  .x-dmg .ko { font-size: 11px; padding: 1px 6px; }
+  .x-mult { font-size: 14px; padding: 2px 0; }
+  .x-def-row { grid-template-columns: 62px 1fr; gap: 6px; margin-top: 4px; }
+  .x-def-row > div { gap: 4px; }
+  .x-tile { font-size: 12.5px; padding: 1px 7px; border-radius: 7px; }
+  .x-tile b { font-size: 12px; }
+}

@@ -19,8 +19,12 @@ const STATUS_FR: Record<string, string> = { brn: 'Brûlé', par: 'Paralysé', ps
 const BOOST_FR: Record<string, string> = { atk: 'Atq', def: 'Déf', spa: 'AtqS', spd: 'DéfS', spe: 'Vit' };
 const pct = (n: number) => String(n).replace('.', ',');
 
+/** Échelle bornée : on réduit pour tenir, et on agrandit (un peu) pour remplir l'espace. */
+const MIN_SCALE = 0.6;
+const MAX_SCALE = 1.35;
+
 /**
- * Réduit le contenu (transform: scale) pour qu'il tienne dans la hauteur du panneau.
+ * Ajuste le contenu (transform: scale) à la hauteur du panneau : réduit s'il déborde, agrandit s'il reste de la place.
  * La hauteur naturelle reste mesurable car transform ne change pas la mise en page.
  */
 function useFitToHeight() {
@@ -32,7 +36,7 @@ function useFitToHeight() {
     const measure = () => {
       const h = el.offsetHeight;
       if (!h) return;
-      const scale = Math.min(1, Math.max(0.6, (window.innerHeight - 4) / h));
+      const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, (window.innerHeight - 4) / h));
       setFit((prev) => (Math.abs(prev.scale - scale) > 0.005 || Math.abs(prev.height - h) > 1 ? { scale, height: h } : prev));
     };
     measure();
@@ -161,7 +165,9 @@ function CompactMoves({ title, attack, data, onlyIds, statusAsRows, note }: {
             <li key={l.moveId} className={`x-move ${multClass(l.multiplier)}`} style={{ '--t': TYPE_INFO[mv.type].color, animationDelay: `${i * 25}ms` } as CSSProperties}>
               <span className="x-mname"><Info kind="move" id={l.moveId}>{mv.name}</Info></span>
               <span className="x-tdot" title={TYPE_INFO[mv.type].name} />
+              <TypeBadge type={mv.type} small />
               <CategoryIcon category={mv.category} />
+              <span className="x-pow">{mv.power || '—'}</span>
               <Dmg damage={l.damage} />
               <span className="x-mult">{formatMult(l.multiplier)}</span>
             </li>
@@ -173,7 +179,9 @@ function CompactMoves({ title, attack, data, onlyIds, statusAsRows, note }: {
             <li key={id} className="x-move m-status" style={{ '--t': TYPE_INFO[mv.type].color } as CSSProperties}>
               <span className="x-mname"><Info kind="move" id={id}>{mv.name}</Info>{mv.effects[0] && <small>{mv.effects[0]}</small>}</span>
               <span className="x-tdot" title={TYPE_INFO[mv.type].name} />
+              <TypeBadge type={mv.type} small />
               <CategoryIcon category={mv.category} />
+              <span className="x-pow">—</span>
               <span className="x-dmg muted">statut</span>
               <span className="x-mult" />
             </li>
@@ -240,11 +248,11 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
 
   return (
     <div className="x-fit">
-    <div className="x-sizer" style={scale < 1 ? { height: height * scale } : undefined}>
+    <div className="x-sizer" style={scale !== 1 ? { height: height * scale } : undefined}>
     <div
       className="x-root"
       ref={ref}
-      style={scale < 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: `${100 / scale}%` } : undefined}
+      style={scale !== 1 ? { transform: `scale(${scale})`, transformOrigin: 'top left', width: `${100 / scale}%` } : undefined}
     >
       <header className="x-bar">
         <Status feed={feed} />
