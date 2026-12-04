@@ -18,7 +18,7 @@ export interface SideView {
   defense: DefenseSummary | null;
 }
 export interface MoveLine { moveId: string; multiplier: number; }
-export interface AttackView { damaging: MoveLine[]; status: string[]; hiddenCount: number; }
+export interface AttackView { damaging: MoveLine[]; status: string[]; }
 export interface MatchupView {
   me: SideView;
   them: SideView;
@@ -53,15 +53,9 @@ export function buildSideView(data: GameData, side: Side): SideView {
   };
 }
 
-function attacks(data: GameData, attacker: SideView, defender: SideView, pinned: string[]): AttackView | null {
+function attacks(data: GameData, attacker: SideView, defender: SideView): AttackView | null {
   if (!attacker.set || defender.defTypes.length === 0) return null;
-  let ids = attacker.set.moves.map((m) => m.id).filter((id) => data.moves[id]);
-  let hiddenCount = 0;
-  if (pinned.length) {
-    const kept = ids.filter((id) => pinned.includes(id));
-    hiddenCount = ids.length - kept.length;
-    ids = kept;
-  }
+  const ids = attacker.set.moves.map((m) => m.id).filter((id) => data.moves[id]);
   const damaging: MoveLine[] = [];
   const status: string[] = [];
   for (const id of ids) {
@@ -73,7 +67,7 @@ function attacks(data: GameData, attacker: SideView, defender: SideView, pinned:
     });
   }
   damaging.sort((a, b) => b.multiplier - a.multiplier || data.moves[b.moveId].power - data.moves[a.moveId].power);
-  return { damaging, status, hiddenCount };
+  return { damaging, status };
 }
 
 export function computeMatchup(data: GameData, state: MatchupState): MatchupView {
@@ -95,8 +89,8 @@ export function computeMatchup(data: GameData, state: MatchupState): MatchupView
   }
   return {
     me, them,
-    myAttacks: attacks(data, me, them, state.me.pinned),
-    theirAttacks: attacks(data, them, me, []),
+    myAttacks: attacks(data, me, them),
+    theirAttacks: attacks(data, them, me),
     speed,
   };
 }

@@ -20,7 +20,7 @@ export type MatchupAction =
   | { type: 'swap' };
 
 export const STORAGE_KEY = 'pokehelper:matchup:v1';
-const MAX_PINS = 4;
+export const MAX_PINS = 4;
 
 export const emptySide = (): Side => ({ pokemonId: null, manualTypes: null, tera: null, activeAbility: null, pinned: [] });
 export const initialState = (): MatchupState => ({ me: emptySide(), them: emptySide() });

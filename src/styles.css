@@ -303,3 +303,14 @@ button.chip:hover { border-color: var(--c1, #fff); transform: translateY(-1px); 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
+
+/* choix de mes 4 attaques */
+.pin-count { color: color-mix(in srgb, var(--me) 55%, white) !important; font-weight: 600; }
+.pick { display: inline-grid; place-items: center; width: 16px; height: 16px; margin-right: 8px; vertical-align: -2px; border-radius: 5px;
+  border: 1.5px solid var(--line-2); font-size: 11px; font-weight: 700; color: #fff; transition: background .2s, border-color .2s, transform .2s var(--spring); }
+.pick.on { background: var(--me); border-color: var(--me); box-shadow: 0 0 10px color-mix(in srgb, var(--me) 60%, transparent); transform: scale(1.1); }
+.move.pinnable:hover .pick:not(.on) { border-color: color-mix(in srgb, var(--me) 70%, white); }
+.move.locked { opacity: .45; cursor: not-allowed; }
+.move.locked:hover { transform: none; }
+.pin-actions { display: flex; gap: 12px; align-items: center; margin-top: 10px; }
+.btn.small { padding: 3px 10px; font-size: 12.5px; }

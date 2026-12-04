@@ -45,11 +45,10 @@ describe('computeMatchup', () => {
     expect(v.myAttacks?.damaging.find((l) => l.moveId === 'bodypress')?.multiplier).toBe(2);
   });
 
-  it('filtre mes attaques épinglées', () => {
+  it('garde toutes mes attaques même quand certaines sont choisies (le filtrage est fait à l’affichage)', () => {
     const v = computeMatchup(fixture, state({ pokemonId: 'garchomp', pinned: ['earthquake'] }, { pokemonId: 'bronzong' }));
-    expect(v.myAttacks?.damaging.map((l) => l.moveId)).toEqual(['earthquake']);
-    expect(v.myAttacks?.status).toEqual([]);
-    expect(v.myAttacks?.hiddenCount).toBe(4);
+    expect(v.myAttacks?.damaging.map((l) => l.moveId)).toEqual(['earthquake', 'firefang', 'outrage', 'stoneedge']);
+    expect(v.myAttacks?.status).toEqual(['swordsdance']);
   });
 
   it('gère les types manuels et les côtés vides', () => {

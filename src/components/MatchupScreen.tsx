@@ -55,13 +55,12 @@ export function MatchupScreen({ data, storage }: Props) {
       <section className="duel">
         <MoveList
           title={`Tes attaques → sur ${view.them.pokemon ? themName : 'lui'}`}
-          subtitle={state.me.pinned.length ? undefined : 'Clique sur tes 4 vraies attaques pour masquer les autres.'}
           attack={view.myAttacks}
           data={data}
           pinnable
           pinned={state.me.pinned}
           onTogglePin={(moveId) => dispatch({ type: 'togglePin', moveId })}
-          onShowAll={() => dispatch({ type: 'clearPins' })}
+          onClearPins={() => dispatch({ type: 'clearPins' })}
           emptyText="Choisis ton Pokémon et celui de l'adversaire."
         />
         <MoveList
