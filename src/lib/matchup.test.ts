@@ -9,14 +9,18 @@ const state = (me: Partial<MatchupState['me']>, them: Partial<MatchupState['them
 describe('computeMatchup', () => {
   it('Corvaillus (moi) contre Carchacrok', () => {
     const v = computeMatchup(fixture, state({ pokemonId: 'corviknight' }, { pokemonId: 'garchomp' }));
-    expect(v.theirAttacks?.damaging).toEqual([
+    expect(v.theirAttacks?.damaging.map(({ moveId, multiplier }) => ({ moveId, multiplier }))).toEqual([
       { moveId: 'firefang', multiplier: 2 },
       { moveId: 'stoneedge', multiplier: 1 },
       { moveId: 'outrage', multiplier: 0.5 },
       { moveId: 'earthquake', multiplier: 0 },
     ]);
     expect(v.theirAttacks?.status).toEqual(['swordsdance']);
-    expect(v.myAttacks?.damaging[0]).toEqual({ moveId: 'bravebird', multiplier: 1 });
+    expect(v.myAttacks?.damaging[0]).toMatchObject({ moveId: 'bravebird', multiplier: 1 });
+    const fang = v.theirAttacks!.damaging[0].damage!;
+    expect(fang.minPct).toBeGreaterThan(0);
+    expect(fang.maxPct).toBeGreaterThan(fang.minPct);
+    expect(v.theirAttacks!.damaging.find((l) => l.moveId === 'earthquake')!.damage).toMatchObject({ maxPct: 0 });
     expect(v.myAttacks?.status).toEqual(['bulkup', 'roost']);
     expect(v.speed).toMatchObject({ mine: 161, theirs: 194, result: 'slower', notes: [] });
     expect(v.them.activeAbility).toBe('roughskin');

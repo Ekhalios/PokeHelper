@@ -19,6 +19,9 @@ interface Props {
 }
 
 /** Échelle des barres : 180 de base remplit la barre. */
+const STATUS_FR: Record<string, string> = { brn: 'Brûlé', par: 'Paralysé', psn: 'Empoisonné', tox: 'Gravement empoisonné', slp: 'Endormi', frz: 'Gelé' };
+const BOOST_FR: Record<string, string> = { atk: 'Atq', def: 'Déf', spa: 'AtqS', spd: 'DéfS', spe: 'Vit' };
+
 const STAT_SCALE = 180;
 
 export function PokemonCard({ label, sideKey, side, view, data, dispatch, onOpen }: Props) {
@@ -34,6 +37,8 @@ export function PokemonCard({ label, sideKey, side, view, data, dispatch, onOpen
     dispatch({ type: 'setManualTypes', side: sideKey, types: next });
   }
   const setTera = (tera: TeraType | null) => dispatch({ type: 'setTera', side: sideKey, tera });
+  // En combat, un talent connu (le mien, ou celui révélé par l'adversaire) remplace la liste des possibles.
+  const abilities = side.live && view.activeAbility ? [view.activeAbility] : view.possibleAbilities;
 
   return (
     <section className={`side side-${sideKey}`} aria-label={label} style={style}>
@@ -55,7 +60,13 @@ export function PokemonCard({ label, sideKey, side, view, data, dispatch, onOpen
         </div>
       )}
 
-      {!manual && !p && (
+      {!manual && !p && side.live?.unknownSpecies && (
+        <div className="side-body empty" key="unknown">
+          <p className="note warn">Pokémon non reconnu : {side.live.unknownSpecies}. Utilise la recherche.</p>
+        </div>
+      )}
+
+      {!manual && !p && !side.live?.unknownSpecies && (
         <div className="side-body empty" key="empty">
           <div className="stage"><div className="platform" /><span className="sprite-missing big" aria-hidden>?</span></div>
           <p className="note">
@@ -74,6 +85,20 @@ export function PokemonCard({ label, sideKey, side, view, data, dispatch, onOpen
             <div className="identity">
               <button type="button" className="pk-name" onClick={() => onOpen(p.id)} title="Ouvrir la fiche">{p.name}</button>
               <div className="lvl">N.{set.level}{set.estimated && <span className="est">estimation</span>}</div>
+              {side.live && (
+                <div className={`hp ${side.live.hpPercent > 50 ? 'ok' : side.live.hpPercent > 20 ? 'mid' : 'low'}`} title={`${side.live.hpPercent} % des PV`}>
+                  <span className="hp-bar"><i style={{ width: `${side.live.hpPercent}%` }} /></span>
+                  <b>{String(side.live.hpPercent).replace('.', ',')} %</b>
+                </div>
+              )}
+              {side.live && (side.live.status || Object.keys(side.live.boosts).length > 0) && (
+                <div className="conditions">
+                  {side.live.status && <span className={`cond st-${side.live.status}`}>{STATUS_FR[side.live.status] ?? side.live.status}</span>}
+                  {Object.entries(side.live.boosts).map(([k, n]) => (
+                    <span key={k} className={`cond ${n! > 0 ? 'up' : 'down'}`}>{n! > 0 ? '+' : ''}{n} {BOOST_FR[k] ?? k}</span>
+                  ))}
+                </div>
+              )}
               <div className="types">
                 {p.types.map((t) => <TypeBadge key={t} type={t} active={side.tera && side.tera !== 'Stellar' ? false : undefined} />)}
                 {side.tera && <span className="tera-on">Téra <TypeBadge type={side.tera} active /></span>}
@@ -100,9 +125,9 @@ export function PokemonCard({ label, sideKey, side, view, data, dispatch, onOpen
           </div>
 
           <div className="field">
-            <span className="lbl">{view.possibleAbilities.length > 1 ? 'Talents possibles' : 'Talent'}</span>
+            <span className="lbl">{abilities.length > 1 ? 'Talents possibles' : 'Talent'}</span>
             <div className="chips">
-              {view.possibleAbilities.map((a) => (
+              {abilities.map((a) => (
                 <button
                   key={a}
                   type="button"
@@ -117,7 +142,12 @@ export function PokemonCard({ label, sideKey, side, view, data, dispatch, onOpen
             </div>
           </div>
 
-          {set.items.length > 0 && (
+          {side.live?.item ? (
+            <div className="field">
+              <span className="lbl">Objet</span>
+              <div className="chips"><span className="chip active"><Info kind="item" id={side.live.item}>{data.items[side.live.item]?.name ?? side.live.item}</Info></span></div>
+            </div>
+          ) : set.items.length > 0 && (
             <div className="field">
               <span className="lbl">Objets possibles</span>
               <div className="chips">

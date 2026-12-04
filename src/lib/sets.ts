@@ -15,7 +15,11 @@ export interface SetInfo {
 
 const uniq = <T,>(xs: T[]): T[] => [...new Set(xs)];
 
-export function getSetInfo(data: GameData, pokemonId: string): SetInfo {
+/**
+ * Set Random Battle d'un Pokémon. `revealedMoves` écarte les rôles qui ne
+ * contiennent pas toutes les attaques déjà vues (sauf si aucun rôle ne colle).
+ */
+export function getSetInfo(data: GameData, pokemonId: string, revealedMoves: string[] = []): SetInfo {
   const p = data.pokemon[pokemonId];
   const rb = data.randbats[pokemonId];
   if (!rb) {
@@ -26,15 +30,17 @@ export function getSetInfo(data: GameData, pokemonId: string): SetInfo {
       items: [], teraTypes: [], estimated: true,
     };
   }
+  const matching = revealedMoves.length ? rb.roles.filter((r) => revealedMoves.every((m) => r.moves.includes(m))) : rb.roles;
+  const roles = matching.length ? matching : rb.roles;
   const moves = new Map<string, string[]>();
-  for (const r of rb.roles) for (const m of r.moves) moves.set(m, [...(moves.get(m) ?? []), r.name]);
-  const first = rb.roles[0];
+  for (const r of roles) for (const m of r.moves) moves.set(m, [...(moves.get(m) ?? []), r.name]);
+  const first = roles[0];
   return {
-    inRandbats: true, level: rb.level, roles: rb.roles,
+    inRandbats: true, level: rb.level, roles,
     moves: [...moves].map(([id, roles]) => ({ id, roles })),
-    abilities: uniq(rb.roles.flatMap((r) => r.abilities)),
-    items: uniq(rb.roles.flatMap((r) => r.items)),
-    teraTypes: uniq(rb.roles.flatMap((r) => r.teraTypes)),
+    abilities: uniq(roles.flatMap((r) => r.abilities)),
+    items: uniq(roles.flatMap((r) => r.items)),
+    teraTypes: uniq(roles.flatMap((r) => r.teraTypes)),
     evs: first?.evs, ivs: first?.ivs, estimated: false,
   };
 }

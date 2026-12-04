@@ -1,4 +1,14 @@
-import type { GameData, TeraType, TypeId } from './types';
+import type { GameData, StatKey, TeraType, TypeId } from './types';
+
+/** Infos lues en direct dans un combat Showdown (mode extension). */
+export interface LiveInfo {
+  hpPercent: number;
+  item: string | null;
+  boosts: Partial<Record<StatKey, number>>;
+  status: string;
+  revealedMoves: string[];
+  unknownSpecies?: string;
+}
 
 export interface Side {
   pokemonId: string | null;
@@ -6,6 +16,7 @@ export interface Side {
   tera: TeraType | null;
   activeAbility: string | null;
   pinned: string[];
+  live?: LiveInfo;
 }
 export type SideKey = 'me' | 'them';
 export interface MatchupState { me: Side; them: Side; }
@@ -17,7 +28,8 @@ export type MatchupAction =
   | { type: 'setManualTypes'; side: SideKey; types: TypeId[] | null }
   | { type: 'togglePin'; moveId: string }
   | { type: 'clearPins' }
-  | { type: 'swap' };
+  | { type: 'swap' }
+  | { type: 'replace'; state: MatchupState };
 
 export const STORAGE_KEY = 'pokehelper:matchup:v1';
 export const MAX_PINS = 4;
@@ -51,6 +63,8 @@ export function matchupReducer(state: MatchupState, action: MatchupAction): Matc
       return { ...state, me: { ...state.me, pinned: [] } };
     case 'swap':
       return { me: { ...state.them, pinned: [] }, them: { ...state.me, pinned: [] } };
+    case 'replace':
+      return action.state;
   }
 }
 

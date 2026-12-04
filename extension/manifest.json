@@ -1,0 +1,24 @@
+{
+  "manifest_version": 3,
+  "name": "PokeHelper pour Showdown",
+  "version": "1.0.0",
+  "description": "Matchup, faiblesses et dégâts en français dans un panneau latéral, pendant tes combats Pokémon Showdown.",
+  "permissions": ["sidePanel"],
+  "host_permissions": ["https://play.pokemonshowdown.com/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "Ouvrir PokeHelper" },
+  "side_panel": { "default_path": "panel.html" },
+  "content_scripts": [
+    {
+      "matches": ["https://play.pokemonshowdown.com/*"],
+      "js": ["reader-core.js", "reader.js"],
+      "world": "MAIN",
+      "run_at": "document_idle"
+    },
+    {
+      "matches": ["https://play.pokemonshowdown.com/*"],
+      "js": ["bridge.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

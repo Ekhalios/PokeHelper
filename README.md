@@ -10,6 +10,9 @@ En ligne : https://ekhalios.github.io/PokeHelper/
 - Survoler une attaque, un talent ou un objet affiche ses effets ; un clic l'épingle.
 - Sur ta liste d'attaques, clique sur tes 4 vraies attaques pour masquer les autres.
 
+## Extension Chrome pour Showdown
+Le dossier [`extension/`](extension/README.md) contient une extension qui affiche PokeHelper dans un panneau latéral pendant tes combats, rempli automatiquement, avec le calcul de dégâts. Voir [extension/README.md](extension/README.md) pour l'installer.
+
 ## Développement
 ```bash
 npm install

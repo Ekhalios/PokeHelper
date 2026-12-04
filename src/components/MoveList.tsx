@@ -1,4 +1,5 @@
 import { useEffect, useState, type CSSProperties } from 'react';
+import { koLabel, type DamageResult } from '../lib/damage';
 import { formatMult } from '../lib/format';
 import type { AttackView } from '../lib/matchup';
 import { MAX_PINS } from '../lib/matchupState';
@@ -31,6 +32,28 @@ function multClass(m: number | null): string {
   return 'm1';
 }
 
+const pct = (n: number) => String(n).replace('.', ',');
+
+function DamageCell({ damage }: { damage: DamageResult | null }) {
+  if (!damage) return <span className="dmg muted">—</span>;
+  if (damage.maxPct === 0) return <span className="dmg muted">aucun dégât</span>;
+  const ko = koLabel(damage);
+  const koClass = damage.koHits === 1 ? 'ko-1' : damage.koHits === 2 ? 'ko-2' : 'ko-n';
+  const title = damage.details.length
+    ? damage.details.map((d) => `${d.label} : ${pct(d.minPct)}–${pct(d.maxPct)} %`).join('\n')
+    : undefined;
+  return (
+    <span className="dmg" title={title}>
+      <span className="dmg-bar" aria-hidden>
+        <i className="max" style={{ width: `${Math.min(100, damage.maxPct)}%` }} />
+        <i className="min" style={{ width: `${Math.min(100, damage.minPct)}%` }} />
+      </span>
+      <b>{pct(damage.minPct)}–{pct(damage.maxPct)} %</b>
+      {ko && <em className={`ko ${koClass}`}>{ko}</em>}
+    </span>
+  );
+}
+
 export function MoveList({ title, subtitle, attack, data, pinnable = false, pinned = [], onTogglePin, onClearPins, emptyText, note }: Props) {
   const complete = pinnable && pinned.length >= MAX_PINS;
   const [editing, setEditing] = useState(false);
@@ -40,11 +63,12 @@ export function MoveList({ title, subtitle, attack, data, pinnable = false, pinn
 
   const allRows = attack
     ? [
-      ...attack.damaging.map((l) => ({ moveId: l.moveId, multiplier: l.multiplier as number | null })),
-      ...attack.status.map((id) => ({ moveId: id, multiplier: null as number | null })),
+      ...attack.damaging.map((l) => ({ moveId: l.moveId, multiplier: l.multiplier as number | null, damage: l.damage })),
+      ...attack.status.map((id) => ({ moveId: id, multiplier: null as number | null, damage: undefined as DamageResult | null | undefined })),
     ]
     : [];
   const rows = collapsed ? allRows.filter((r) => pinned.includes(r.moveId)) : allRows;
+  const withDamage = allRows.some((r) => r.damage !== undefined);
   const listKey = `${collapsed}|${allRows.map((r) => `${r.moveId}:${r.multiplier}`).join('|')}`;
 
   const pinSubtitle = !pinnable ? subtitle
@@ -60,8 +84,8 @@ export function MoveList({ title, subtitle, attack, data, pinnable = false, pinn
       </header>
       {!attack ? <div className="note">{emptyText}</div> : (
         <>
-          <ol className="moves" key={listKey}>
-            {rows.map(({ moveId, multiplier }, i) => {
+          <ol className={`moves${withDamage ? ' has-dmg' : ''}`} key={listKey}>
+            {rows.map(({ moveId, multiplier, damage }, i) => {
               const mv = data.moves[moveId];
               const isPinned = pinned.includes(moveId);
               const locked = pinnable && complete && !isPinned;
@@ -81,7 +105,9 @@ export function MoveList({ title, subtitle, attack, data, pinnable = false, pinn
                   </span>
                   <TypeBadge type={mv.type} small />
                   <CategoryIcon category={mv.category} />
-                  <span className="pow">{mv.power || '—'}</span>
+                  {withDamage
+                    ? (multiplier === null ? <span className="dmg" /> : <DamageCell damage={damage ?? null} />)
+                    : <span className="pow">{mv.power || '—'}</span>}
                   <span className="mult">{multiplier === null ? 'statut' : formatMult(multiplier)}</span>
                 </li>
               );
