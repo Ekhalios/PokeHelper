@@ -35,3 +35,7 @@ export const STAT_LABELS: Record<StatKey, string> = {
 export const CATEGORY_FR: Record<MoveCategory, string> = {
   Physical: 'Physique', Special: 'Spéciale', Status: 'Statut',
 };
+
+export const STAT_SHORT: Record<StatKey, string> = {
+  hp: 'PV', atk: 'Atq', def: 'Déf', spa: 'AtqS', spd: 'DéfS', spe: 'Vit',
+};

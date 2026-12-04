@@ -6,7 +6,7 @@ const stats = (hp: number, atk: number, def: number, spa: number, spd: number, s
 function mon(p: Partial<PokemonEntry> & Pick<PokemonEntry, 'id' | 'num' | 'name' | 'nameEn' | 'types' | 'baseStats'>): PokemonEntry {
   return {
     abilities: [], hiddenAbility: null, heightm: 1, weightkg: 10, genus: 'Pokémon Test', gen: 4,
-    prevo: null, evos: [], evoLabel: null, formes: [p.id], sprite: '', inRandbats: false, estimatedMoves: [],
+    prevo: null, evos: [], evoLabel: null, formes: [p.id], sprite: '', spriteBack: '', spriteStatic: '', inRandbats: false, estimatedMoves: [],
     ...p,
   };
 }

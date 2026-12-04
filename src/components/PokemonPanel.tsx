@@ -1,4 +1,6 @@
-import { Fragment, useEffect, useMemo, useState } from 'react';
+import { Fragment, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { typeColors } from '../lib/theme';
+import { Sprite } from './Sprite';
 import { loadLearnsets } from '../data/loadData';
 import { defenseSummary } from '../lib/defense';
 import { evolutionStages } from '../lib/evolution';
@@ -57,16 +59,16 @@ export function PokemonPanel({ data, pokemonId, onClose, onNavigate, onAssign, l
   const stages = evolutionStages(data, pokemonId);
 
   return (
-    <aside className="panel" aria-label={`Fiche de ${p.name}`}>
+    <aside className="sheet" aria-label={`Fiche de ${p.name}`} style={{ '--c1': typeColors(p.types)[0], '--c2': typeColors(p.types)[1] } as CSSProperties}>
       <button type="button" className="close" aria-label="Fermer la fiche" onClick={onClose}>✕</button>
-      <div className="panel-head">
-        <img className="sprite" src={p.sprite} alt="" onError={(e) => { (e.currentTarget as HTMLImageElement).style.visibility = 'hidden'; }} />
+      <div className="sheet-head">
+        <div className="stage small"><div className="platform" /><Sprite key={p.id} className="sprite-big" src={p.sprite} fallback={p.spriteStatic} /></div>
         <div>
           <div className="muted">N° {p.num} · {p.genus} · Gén. {p.gen}</div>
-          <h2 style={{ margin: '2px 0' }}>{p.name}</h2>
+          <h2>{p.name}</h2>
           <div>{p.types.map((t) => <TypeBadge key={t} type={t} />)}</div>
           <div className="muted" style={{ fontSize: 12 }}>{String(p.heightm).replace('.', ',')} m · {String(p.weightkg).replace('.', ',')} kg</div>
-          <div style={{ marginTop: 4 }}>
+          <div className="sheet-actions">
             <button type="button" className="btn" onClick={() => onAssign(p.id, 'me')}>→ Moi</button>{' '}
             <button type="button" className="btn" onClick={() => onAssign(p.id, 'them')}>→ Adversaire</button>
           </div>

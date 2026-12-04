@@ -23,7 +23,9 @@ export interface PokemonEntry {
   evos: string[];
   evoLabel: string | null; // condition FR pour évoluer depuis prevo, ex. « N.48 »
   formes: string[];        // ids des formes liées, forme de base en premier
-  sprite: string;          // URL
+  sprite: string;          // URL, de face (animé si disponible)
+  spriteBack: string;      // URL, de dos
+  spriteStatic: string;    // URL, sprite fixe de secours
   inRandbats: boolean;
   estimatedMoves: string[]; // attaques STAB offensives, seulement hors Random Battle
 }

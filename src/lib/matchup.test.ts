@@ -27,7 +27,10 @@ describe('computeMatchup', () => {
     const v = computeMatchup(fixture, state({ pokemonId: 'garchomp' }, { pokemonId: 'bronzong' }));
     expect(v.them.warnAbilities).toEqual(['levitate', 'heatproof']);
     expect(v.myAttacks?.damaging.find((l) => l.moveId === 'earthquake')?.multiplier).toBe(2);
-    expect(v.speed?.notes).toEqual(['Mouchoir Choix possible : 162', 'Attaque prioritaire possible : Vive-Attaque']);
+    expect(v.speed?.notes).toEqual([
+      'Archéodong peut tenir un Mouchoir Choix : Vitesse 162',
+      'Archéodong peut frapper en premier avec Vive-Attaque (+1)',
+    ]);
   });
 
   it('applique le talent activé', () => {

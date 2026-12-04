@@ -40,8 +40,10 @@ const COSMETIC_BASES = new Set(['Pikachu', 'Alcremie']);
 const keepSpecies = (s: Species) =>
   allowed(s) && !EXCLUDED_FORME.test(s.forme) && !(s.forme && COSMETIC_BASES.has(s.baseSpecies));
 
+export interface SpriteSet { front: string; back: string; static: string; }
+
 export async function assemble(
-  dex: ModdedDex, fr: French, rawRb: RawRandbats, spriteUrl: (name: string) => string,
+  dex: ModdedDex, fr: French, rawRb: RawRandbats, sprites: (name: string) => SpriteSet,
 ): Promise<{ data: GameData; learnsets: Learnsets; report: Report }> {
   const missing = new Set<string>();
   const errors: string[] = [];
@@ -106,6 +108,7 @@ export async function assemble(
 
   const pokemon: Record<string, PokemonEntry> = {};
   for (const s of species) {
+    const sp = sprites(s.name);
     const frName = s.forme ? fr.formName(s.id, s.num) : fr.speciesName(s.num);
     const base = dex.species.get(s.baseSpecies);
     const formes = [base.id, ...(base.otherFormes ?? []).map(toId)].filter((id) => included.has(id));
@@ -126,7 +129,9 @@ export async function assemble(
       evos: (s.evos ?? []).map(toId).filter((id) => included.has(id)),
       evoLabel: evoLabel(s),
       formes: formes.length ? formes : [s.id],
-      sprite: spriteUrl(s.name),
+      sprite: sp.front,
+      spriteBack: sp.back,
+      spriteStatic: sp.static,
       inRandbats: false,
       estimatedMoves: [],
     };

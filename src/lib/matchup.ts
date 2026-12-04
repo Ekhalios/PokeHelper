@@ -80,12 +80,18 @@ export function computeMatchup(data: GameData, state: MatchupState): MatchupView
   const me = buildSideView(data, state.me);
   const them = buildSideView(data, state.them);
   let speed: SpeedComparison | null = null;
-  if (me.stats && them.stats && them.set) {
-    const priority = them.set.moves
+  if (me.stats && them.stats && me.set && them.set && me.pokemon && them.pokemon) {
+    const priority = (set: NonNullable<SideView['set']>) => set.moves
       .map((m) => data.moves[m.id])
       .filter((m) => m && m.priority > 0 && m.category !== 'Status')
-      .map((m) => m.name);
-    speed = compareSpeed(me.stats.spe, them.stats.spe, them.set.items, priority);
+      .map((m) => ({ name: m.name, priority: m.priority }));
+    speed = compareSpeed(me.stats.spe, them.stats.spe, {
+      meName: me.pokemon.name,
+      themName: them.pokemon.name,
+      theirItems: them.set.items,
+      theirPriority: priority(them.set),
+      myPriority: priority(me.set),
+    });
   }
   return {
     me, them,

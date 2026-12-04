@@ -36,7 +36,11 @@ async function main() {
 
   console.log('Assemblage…');
   const { data, learnsets, report } = await assemble(
-    Dex.forGen(9), buildFrench(tables), rawRb, (name) => Sprites.getPokemon(name, { gen: 'gen5' }).url,
+    Dex.forGen(9), buildFrench(tables), rawRb, (name) => ({
+      front: Sprites.getPokemon(name).url,
+      back: Sprites.getPokemon(name, { side: 'p1' }).url,
+      static: Sprites.getPokemon(name, { gen: 'gen5' }).url,
+    }),
   );
 
   console.log(`Pokémon ${Object.keys(data.pokemon).length} · attaques ${Object.keys(data.moves).length} · talents ${Object.keys(data.abilities).length} · objets ${Object.keys(data.items).length} · Random Battle ${Object.keys(data.randbats).length}`);

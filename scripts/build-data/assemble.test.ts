@@ -28,7 +28,7 @@ const rb: RawRandbats = {
 };
 
 const dex = Dex.forGen(9);
-const sprite = (name: string) => `sprite:${name}`;
+const sprite = (name: string) => ({ front: `front:${name}`, back: `back:${name}`, static: `static:${name}` });
 
 describe('assemble', () => {
   it('produit des données FR cohérentes', async () => {
@@ -37,7 +37,7 @@ describe('assemble', () => {
     const g = data.pokemon.garchomp;
     expect(g).toMatchObject({
       name: 'Carchacrok', nameEn: 'Garchomp', types: ['Dragon', 'Ground'], hiddenAbility: 'roughskin',
-      abilities: ['sandveil'], prevo: 'gabite', evoLabel: 'N.48', inRandbats: true, gen: 4, sprite: 'sprite:Garchomp',
+      abilities: ['sandveil'], prevo: 'gabite', evoLabel: 'N.48', inRandbats: true, gen: 4, sprite: 'front:Garchomp', spriteBack: 'back:Garchomp', spriteStatic: 'static:Garchomp',
     });
     expect(g.formes[0]).toBe('garchomp');
     expect(data.pokemon.gabite.evos).toEqual(['garchomp']);
