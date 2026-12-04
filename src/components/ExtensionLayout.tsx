@@ -15,6 +15,7 @@ import { Sprite } from './Sprite';
 import { Info } from './Tooltip';
 import { TypeBadge, TypeIcon } from './TypeBadge';
 import { typeIcon } from '../lib/typeIcons';
+import type { TeamOption } from '../lib/team';
 
 const STATUS_FR: Record<string, string> = { brn: 'Brûlé', par: 'Paralysé', psn: 'Empoisonné', tox: 'Gr. empoisonné', slp: 'Endormi', frz: 'Gelé' };
 const BOOST_FR: Record<string, string> = { atk: 'Atq', def: 'Déf', spa: 'AtqS', spd: 'DéfS', spe: 'Vit' };
@@ -37,8 +38,13 @@ function useFitToHeight() {
     const measure = () => {
       const h = el.offsetHeight;
       if (!h) return;
-      const scale = Math.min(MAX_SCALE, Math.max(MIN_SCALE, (window.innerHeight - 4) / h));
-      setFit((prev) => (Math.abs(prev.scale - scale) > 0.005 || Math.abs(prev.height - h) > 1 ? { scale, height: h } : prev));
+      // La hauteur dépend de l'échelle (la largeur de mise en page change avec elle) : on réduit
+      // tout de suite si ça déborde, mais on n'agrandit que de moitié de l'écart pour converger.
+      setFit((prev) => {
+        const ideal = Math.min(MAX_SCALE, Math.max(MIN_SCALE, (window.innerHeight - 4) / h));
+        const scale = ideal < prev.scale ? ideal : prev.scale + (ideal - prev.scale) / 2;
+        return Math.abs(prev.scale - scale) > 0.01 || Math.abs(prev.height - h) > 1 ? { scale, height: h } : prev;
+      });
     };
     measure();
     const ro = new ResizeObserver(measure);
@@ -225,6 +231,48 @@ function CompactDefense({ title, summary }: { title: string; summary: DefenseSum
   );
 }
 
+const VERDICT_FR = { good: 'Bon switch', ok: 'Moyen', bad: 'Risqué' } as const;
+
+function TeamBar({ data, team, previewIndex, onPreview, themName, activeName }: {
+  data: GameData; team: TeamOption[]; previewIndex: number | null; onPreview: (i: number) => void; themName: string; activeName: string;
+}) {
+  return (
+    <section className="x-panel x-team" aria-label="Ton équipe">
+      <h3>
+        Ton équipe <span>→ contre {themName}</span>
+        {previewIndex !== null && <em className="x-preview-note">Aperçu · clique à nouveau pour revenir à {activeName}</em>}
+      </h3>
+      <div className="x-mates">
+        {team.map((t) => {
+          const p = t.pokemonId ? data.pokemon[t.pokemonId] : null;
+          const name = p?.name ?? t.mon.species;
+          const label = t.mon.fainted ? 'K.O.' : t.mon.active ? 'En jeu' : t.verdict ? VERDICT_FR[t.verdict] : '—';
+          const cls = `x-mate v-${t.mon.fainted ? 'ko' : t.mon.active ? 'active' : t.verdict ?? 'none'}${previewIndex === t.index ? ' preview' : ''}`;
+          return (
+            <button
+              key={t.index}
+              type="button"
+              className={cls}
+              disabled={t.mon.fainted}
+              onClick={() => onPreview(t.index)}
+              aria-pressed={previewIndex === t.index}
+              title={t.taken !== null && t.dealt !== null ? `${name} : subit jusqu'à ${pct(t.taken)} %, inflige jusqu'à ${pct(t.dealt)} %${t.faster ? ', plus rapide' : ''}` : name}
+            >
+              {p && <Sprite key={p.id} className="x-mate-sprite" src={p.spriteStatic} fallback={p.spriteStatic} />}
+              <span className="x-mate-name">{name}</span>
+              <span className="x-mate-hp"><i style={{ width: `${t.mon.hpPercent}%` }} /></span>
+              <span className="x-mate-v">{label}</span>
+              {!t.mon.active && !t.mon.fainted && t.taken !== null && t.dealt !== null && (
+                <small>−{t.taken >= 100 ? 'KO' : `${Math.round(t.taken)} %`} · +{t.dealt >= 100 ? 'KO' : `${Math.round(t.dealt)} %`}{t.faster ? ' · ⚡' : ''}</small>
+              )}
+            </button>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
 interface Props {
   data: GameData;
   state: MatchupState;
@@ -233,10 +281,13 @@ interface Props {
   index: SearchEntry[];
   dispatch: Dispatch<MatchupAction>;
   onOpen: (id: string) => void;
+  team?: TeamOption[] | null;
+  previewIndex?: number | null;
+  onPreview?: (index: number) => void;
 }
 
 /** Mise en page compacte du panneau de l'extension : tout tient sans défiler. */
-export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOpen }: Props) {
+export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOpen, team, previewIndex = null, onPreview }: Props) {
   const { ref, scale, height } = useFitToHeight();
   const meName = view.me.pokemon?.name ?? 'Toi';
   const themName = view.them.pokemon?.name ?? "L'adversaire";
@@ -265,6 +316,14 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
         <CompactSide sideKey="me" side={state.me} view={view.me} data={data} dispatch={dispatch} onOpen={onOpen} />
         <CompactSide sideKey="them" side={state.them} view={view.them} data={data} dispatch={dispatch} onOpen={onOpen} />
       </div>
+
+      {team && team.length > 0 && onPreview && (
+        <TeamBar
+          data={data} team={team} previewIndex={previewIndex} onPreview={onPreview}
+          themName={themName}
+          activeName={(() => { const a = team.find((t) => t.mon.active); return a?.pokemonId ? data.pokemon[a.pokemonId].name : 'ton Pokémon'; })()}
+        />
+      )}
 
       {speed && (
         <div className={`x-speed ${speed.result}`} role="status" aria-label={verdict ?? undefined}>

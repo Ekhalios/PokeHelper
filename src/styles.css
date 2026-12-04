@@ -555,3 +555,38 @@ body:has(.in-extension) { min-width: 0; overflow: hidden; }
 .type-icon { --t: #888; display: inline-grid; place-items: center; border-radius: 50%; background: var(--t); box-shadow: 0 0 6px color-mix(in srgb, var(--t) 60%, transparent); }
 .type-icon img { width: 70%; height: 70%; }
 .x-move .x-tdot { width: 16px; height: 16px; box-shadow: none; }
+
+/* ---------- barre « Ton équipe » (extension) ---------- */
+.x-team h3 { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px; }
+.x-preview-note { font-style: normal; font-family: var(--body); font-size: 11px; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--gold); }
+.x-mates { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+.x-mate { position: relative; display: grid; grid-template-columns: 26px 1fr; grid-template-rows: auto auto auto; column-gap: 4px; align-items: center;
+  text-align: left; padding: 3px 5px; border-radius: 8px; border: 1px solid var(--line-2); background: rgba(255,255,255,.03);
+  transition: transform .15s var(--spring), border-color .2s, background .2s; min-width: 0; }
+.x-mate:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--line-2); background: rgba(255,255,255,.06); }
+.x-mate-sprite { grid-row: 1 / 4; width: 26px; height: 26px; object-fit: contain; image-rendering: pixelated; }
+.x-mate-name { font-family: var(--display); font-weight: 600; font-size: 11.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.x-mate-hp { height: 3px; border-radius: 2px; background: rgba(255,255,255,.1); overflow: hidden; }
+.x-mate-hp i { display: block; height: 100%; background: linear-gradient(90deg, #2ecc71, #7dffb6); }
+.x-mate-v { font-family: var(--display); font-size: 10px; font-weight: 700; letter-spacing: .3px; }
+.x-mate small { grid-column: 1 / 3; font-size: 10px; color: var(--muted); white-space: nowrap; }
+.x-mate.v-good { border-color: rgba(62,224,138,.5); background: rgba(62,224,138,.08); }
+.x-mate.v-good .x-mate-v { color: var(--good); }
+.x-mate.v-ok { border-color: rgba(255,207,74,.4); }
+.x-mate.v-ok .x-mate-v { color: var(--gold); }
+.x-mate.v-bad { border-color: rgba(255,107,107,.45); background: rgba(255,107,107,.06); }
+.x-mate.v-bad .x-mate-v { color: var(--bad); }
+.x-mate.v-active { border-color: color-mix(in srgb, var(--me) 70%, white); box-shadow: 0 0 10px color-mix(in srgb, var(--me) 35%, transparent); }
+.x-mate.v-active .x-mate-v { color: color-mix(in srgb, var(--me) 60%, white); }
+.x-mate.v-ko { opacity: .4; cursor: not-allowed; }
+.x-mate.v-ko .x-mate-v { color: var(--muted); }
+.x-mate.preview { outline: 2px solid var(--gold); outline-offset: 1px; }
+@media (min-width: 560px) {
+  .x-mates { grid-template-columns: repeat(6, 1fr); gap: 5px; }
+  .x-mate { grid-template-columns: 32px 1fr; padding: 4px 6px; }
+  .x-mate-sprite { width: 32px; height: 32px; }
+  .x-mate-name { font-size: 12.5px; }
+  .x-mate-v { font-size: 11px; }
+  .x-mate small { font-size: 10.5px; }
+  .x-preview-note { font-size: 12px; }
+}

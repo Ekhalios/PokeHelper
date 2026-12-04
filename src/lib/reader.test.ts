@@ -20,8 +20,9 @@ function fakeApp(opts: { spectator?: boolean } = {}) {
     mySide: { active: [myActive], sideConditions: {} },
     farSide: { active: [farActive], sideConditions: { reflect: ['Reflect', 1] } },
     myPokemon: opts.spectator ? null : [
-      { ident: 'p1: Arbok', active: false, moves: ['gunkshot'], item: 'lifeorb', ability: 'intimidate', teraType: 'Dark' },
-      { ident: 'p1: Corviknight', active: true, moves: ['bravebird', 'bodypress', 'roost', 'uturn', 'defog'], item: 'leftovers', ability: 'mirrorarmor', baseAbility: 'mirrorarmor', teraType: 'Dragon' },
+      { ident: 'p1: Arbok', details: 'Arbok, L87, F', condition: '123/246 par', active: false, moves: ['gunkshot'], item: 'lifeorb', ability: 'intimidate', teraType: 'Dark' },
+      { ident: 'p1: Corviknight', details: 'Corviknight, L80, M', condition: '230/288', active: true, moves: ['bravebird', 'bodypress', 'roost', 'uturn', 'defog'], item: 'leftovers', ability: 'mirrorarmor', baseAbility: 'mirrorarmor', teraType: 'Dragon' },
+      { ident: 'p1: Pikachu', details: 'Pikachu, L93', condition: '0 fnt', active: false, moves: [], item: '', ability: 'static', teraType: 'Electric' },
     ],
   };
   return { curRoom: { id: 'battle-gen9randombattle-42', battle }, rooms: {} as Record<string, unknown> };
@@ -43,12 +44,18 @@ describe('reader-core', () => {
       item: 'Loaded Dice', revealedMoves: ['Fire Fang'],
     });
     expect(s.field).toEqual({ weather: '', terrain: 'Electric Terrain', screens: true });
+    expect(s.team).toEqual([
+      { species: 'Arbok', level: 87, hpPercent: 50, status: 'par', fainted: false, active: false, item: 'lifeorb', ability: 'intimidate', teraType: 'Dark', terastallized: '', moves: ['gunkshot'] },
+      { species: 'Corviknight', level: 80, hpPercent: 79.9, status: '', fainted: false, active: true, item: 'leftovers', ability: 'mirrorarmor', teraType: 'Dragon', terastallized: '', moves: ['bravebird', 'bodypress', 'roost', 'uturn'] },
+      { species: 'Pikachu', level: 93, hpPercent: 0, status: '', fainted: true, active: false, item: '', ability: 'static', teraType: 'Electric', terastallized: '', moves: [] },
+    ]);
   });
 
   it('en spectateur, mon côté n’a que les attaques révélées', () => {
     const s = reader.readSnapshot(fakeApp({ spectator: true }));
     expect(s.me.moves).toEqual(['Brave Bird']);
     expect(s.me.teraType).toBe('');
+    expect(s.team).toBeNull();
   });
 
   it('renvoie null sans combat, et garde le dernier combat quand on change de salon', () => {

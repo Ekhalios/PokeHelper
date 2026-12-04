@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { isFeedPayload, type BattleSnapshot, type FeedPayload } from '../lib/snapshot';
 
 export type FeedState =
@@ -35,11 +35,18 @@ export function toFeedState(p: FeedPayload): FeedState {
 /** En mode extension, écoute les instantanés de combat envoyés par le panneau. */
 export function useExtensionFeed(enabled: boolean): FeedState | null {
   const [state, setState] = useState<FeedState | null>(enabled ? { status: 'waiting' } : null);
+  const last = useRef<string>('');
   useEffect(() => {
     if (!enabled) return;
     const onMessage = (e: MessageEvent) => {
       const payload = acceptMessage(e, window.parent, import.meta.env.DEV);
-      if (payload !== undefined) setState(toFeedState(payload));
+      if (payload === undefined) return;
+      // L'extension renvoie le même instantané régulièrement : on ignore les doublons
+      // pour ne pas redessiner (et faire clignoter) le panneau.
+      const text = JSON.stringify(payload);
+      if (text === last.current) return;
+      last.current = text;
+      setState(toFeedState(payload));
     };
     window.addEventListener('message', onMessage);
     // Prévient le panneau que le site est prêt (il renvoie alors le dernier instantané).

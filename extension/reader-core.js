@@ -46,6 +46,36 @@
     return out;
   }
 
+  /** "Quaquaval, L79, M" → { species, level } */
+  function parseDetails(details) {
+    var parts = String(details || '').split(', ');
+    var level = 100;
+    for (var i = 1; i < parts.length; i++) if (/^L\d+$/.test(parts[i])) level = parseInt(parts[i].slice(1), 10);
+    return { species: parts[0] || '', level: level };
+  }
+
+  /** "120/300 par" → { hpPercent: 40, status: 'par', fainted: false } */
+  function parseCondition(condition) {
+    var c = String(condition || '');
+    if (/fnt/.test(c)) return { hpPercent: 0, status: '', fainted: true };
+    var m = c.match(/^(\d+)\/(\d+)(?:\s+(\w+))?/);
+    if (!m) return { hpPercent: 100, status: '', fainted: false };
+    return { hpPercent: Math.round((parseInt(m[1], 10) / parseInt(m[2], 10)) * 1000) / 10, status: m[3] || '', fainted: false };
+  }
+
+  function readTeam(team) {
+    if (!team) return null;
+    return team.map(function (s) {
+      var d = parseDetails(s.details);
+      var c = parseCondition(s.condition);
+      return {
+        species: d.species, level: d.level, hpPercent: c.hpPercent, status: c.status, fainted: c.fainted,
+        active: !!s.active, item: s.item || '', ability: s.ability || s.baseAbility || '', teraType: s.teraType || '',
+        terastallized: s.terastallized || '', moves: (s.moves || []).slice(0, 4),
+      };
+    });
+  }
+
   function findRoom(app) {
     if (!app) return null;
     if (app.curRoom && app.curRoom.battle) return app.curRoom;
@@ -62,6 +92,7 @@
     var farActive = b.farSide && b.farSide.active && b.farSide.active[0];
 
     var me = null;
+    var teamData = b.myPokemon || (room.request && room.request.side && room.request.side.pokemon) || null;
     if (myActive && myActive.speciesForme) {
       me = baseMon(myActive);
       me.teraType = '';
@@ -105,6 +136,7 @@
       format: b.tier || '',
       me: me,
       them: them,
+      team: readTeam(teamData),
       field: {
         weather: b.weather || '',
         terrain: terrain,

@@ -17,6 +17,20 @@ export interface SnapshotMon {
 export interface SnapshotMe extends SnapshotMon { teraType: string; moves: string[]; }
 export interface SnapshotThem extends SnapshotMon { revealedMoves: string[]; }
 export interface SnapshotField { weather: string; terrain: string; screens: boolean; }
+/** Un Pokémon de mon équipe (données envoyées par Showdown à mon client). */
+export interface SnapshotTeamMon {
+  species: string;
+  level: number;
+  hpPercent: number;
+  status: string;
+  fainted: boolean;
+  active: boolean;
+  item: string;
+  ability: string;
+  teraType: string;
+  terastallized: string;
+  moves: string[];
+}
 export interface BattleSnapshot {
   v: 1;
   roomId: string;
@@ -25,6 +39,8 @@ export interface BattleSnapshot {
   me: SnapshotMe | null;
   them: SnapshotThem | null;
   field: SnapshotField;
+  /** Mon équipe complète ; null ou absent en spectateur. */
+  team?: SnapshotTeamMon[] | null;
 }
 export interface SnapshotError { v: 1; error: 'unreadable'; }
 /** `null` = aucun combat affiché. */
@@ -79,6 +95,12 @@ function sideFrom(data: GameData, mon: SnapshotMon | null, revealedMoves: string
       ...(pokemonId ? {} : { unknownSpecies: mon.species }),
     },
   };
+}
+
+/** Côté « moi » pour un Pokémon de mon équipe (son vrai set, ses PV, sans boosts). */
+export function teamMemberSide(data: GameData, mon: SnapshotTeamMon): Side {
+  const moves = mon.moves.map(toId).filter((id) => data.moves[id]).slice(0, 4);
+  return sideFrom(data, { ...mon, boosts: {} }, [], moves);
 }
 
 /** Convertit un instantané Showdown en état du Matchup. */
