@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { loadGameData } from './data/loadData';
 import type { GameData } from './lib/types';
 import { TooltipProvider } from './components/Tooltip';
+import { MatchupScreen } from './components/MatchupScreen';
 
 export default function App() {
   const [data, setData] = useState<GameData | null>(null);
@@ -25,7 +26,7 @@ export default function App() {
   if (!data) return <div className="fullscreen muted">Chargement des données…</div>;
   return (
     <TooltipProvider data={data}>
-      <div className="fullscreen">{Object.keys(data.pokemon).length} Pokémon chargés</div>
+      <MatchupScreen data={data} />
     </TooltipProvider>
   );
 }

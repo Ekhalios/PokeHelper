@@ -16,7 +16,7 @@ function setup() {
       <SearchPalette index={buildIndex(fixture)} onAssign={onAssign} onOpenPokemon={onOpenPokemon} />
     </TooltipProvider>,
   );
-  const input = screen.getByRole('combobox') as HTMLInputElement;
+  const input = screen.getByRole('combobox', { name: 'Recherche' }) as HTMLInputElement;
   return { input, onAssign, onOpenPokemon };
 }
 

@@ -56,6 +56,7 @@ export function SearchPalette({ index, onAssign, onOpenPokemon }: Props) {
       <input
         ref={inputRef}
         role="combobox"
+        aria-label="Recherche"
         aria-expanded={open && !!query}
         aria-controls="search-results"
         placeholder="Rechercher un Pokémon, une attaque, un talent…   Entrée = adversaire · Maj+Entrée = moi · Ctrl+Entrée = fiche"
