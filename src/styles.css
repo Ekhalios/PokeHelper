@@ -662,3 +662,13 @@ body:has(.in-extension) { min-width: 0; overflow: hidden; }
 .x-mcard-def > div { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin-top: 2px; }
 .x-mcard-def .x-k { margin-right: 4px; }
 .x-mcard-hint { margin: 2px 0 0; font-size: 10.5px; color: var(--muted); text-align: right; }
+
+/* ── Interrupteur Complet / Équitable ── */
+.x-mode { display: inline-flex; flex: none; height: 30px; padding: 2px; border-radius: 9px; background: rgba(255,255,255,.05); border: 1px solid var(--line-2); }
+.x-mode button { border: 0; background: transparent; color: var(--muted); font: 600 11.5px var(--display); padding: 0 9px; border-radius: 7px; cursor: pointer; transition: background .18s, color .18s; }
+.x-mode button:hover { color: var(--text); }
+.x-mode button.on { background: color-mix(in srgb, var(--me) 45%, rgba(255,255,255,.08)); color: #fff; box-shadow: 0 1px 6px rgba(0,0,0,.35); }
+@media (min-width: 560px) {
+  .x-mode { height: 36px; }
+  .x-mode button { font-size: 13px; padding: 0 12px; }
+}

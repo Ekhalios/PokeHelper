@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type Dispatch, type ReactNode } from 'react';
 import type { FeedState, useSwitchAction } from '../hooks/useExtensionFeed';
 import { createPortal } from 'react-dom';
 import { koLabel, type DamageResult } from '../lib/damage';
@@ -463,9 +463,34 @@ interface Props {
   switcher?: Switcher;
 }
 
+const MODE_KEY = 'pokehelper:mode';
+
+/** Mode « Équitable » (contre un ami) : pas d'équipe ni d'attaques/dégâts détaillés. Mémorisé. */
+function useFairMode(): [boolean, (v: boolean) => void] {
+  const [fair, setFair] = useState(() => {
+    try { return localStorage.getItem(MODE_KEY) === 'fair'; } catch { return false; }
+  });
+  const set = (v: boolean) => {
+    setFair(v);
+    try { localStorage.setItem(MODE_KEY, v ? 'fair' : 'full'); } catch { /* stockage indisponible */ }
+  };
+  return [fair, set];
+}
+
+function ModeToggle({ fair, onChange }: { fair: boolean; onChange: (v: boolean) => void }) {
+  return (
+    <div className="x-mode" role="group" aria-label="Mode d'affichage">
+      <button type="button" aria-pressed={!fair} className={!fair ? 'on' : ''} onClick={() => onChange(false)} title="Toutes les infos : équipe, attaques, dégâts">Complet</button>
+      <button type="button" aria-pressed={fair} className={fair ? 'on' : ''} onClick={() => onChange(true)} title="Moins d'infos, pour jouer à égalité contre un ami">Équitable</button>
+    </div>
+  );
+}
+
 /** Mise en page compacte du panneau de l'extension : tout tient sans défiler. */
 export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOpen, team, switcher }: Props) {
-  const { ref, scale, height } = useFitToHeight(view);
+  const [fair, setFair] = useFairMode();
+  const fitKey = useMemo(() => ({ view, fair }), [view, fair]);
+  const { ref, scale, height } = useFitToHeight(fitKey);
   const meName = view.me.pokemon?.name ?? 'Toi';
   const themName = view.them.pokemon?.name ?? "L'adversaire";
   const speed = view.speed;
@@ -486,6 +511,7 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
       <header className="x-bar">
         <Status feed={feed} />
         <SearchPalette index={index} onAssign={(id, side) => dispatch({ type: 'assign', side, pokemonId: id })} onOpenPokemon={onOpen} />
+        <ModeToggle fair={fair} onChange={setFair} />
         <button type="button" className="icon-btn x-swap" title="Échanger les deux côtés" aria-label="Échanger les deux côtés" onClick={() => dispatch({ type: 'swap' })}>⇄</button>
       </header>
 
@@ -494,7 +520,7 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
         <CompactSide sideKey="them" side={state.them} view={view.them} data={data} dispatch={dispatch} onOpen={onOpen} />
       </div>
 
-      {team && team.length > 0 && (
+      {!fair && team && team.length > 0 && (
         <TeamBar data={data} team={team} themName={themName} activeAssess={assess} switcher={switcher} />
       )}
 
@@ -521,6 +547,7 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
         <CompactDefense title="Sa défense" summary={view.them.defense} />
       </div>
 
+      {!fair && <>
       <CompactMoves
         title={<>Tes attaques <span>→ {view.them.pokemon ? themName : 'lui'}</span></>}
         attack={view.myAttacks}
@@ -535,6 +562,7 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
         statusAsRows={false}
         note={view.them.set?.estimated ? 'Hors Random Battle : estimation.' : undefined}
       />
+      </>}
 
     </div>
     </div>
