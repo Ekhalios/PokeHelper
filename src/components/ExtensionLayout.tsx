@@ -80,8 +80,10 @@ function Status({ feed }: { feed: FeedState | null }) {
   return <span className="x-status on"><i />Tour {Math.max(0, feed.snapshot.turn)}</span>;
 }
 
-function CompactSide({ sideKey, side, view, data, dispatch, onOpen }: {
+function CompactSide({ sideKey, side, view, data, dispatch, onOpen, fair = false }: {
   sideKey: SideKey; side: Side; view: SideView; data: GameData; dispatch: Dispatch<MatchupAction>; onOpen: (id: string) => void;
+  /** Mode équitable : stats de base, et objet adverse seulement s'il a été révélé. */
+  fair?: boolean;
 }) {
   const [c1, c2] = typeColors(view.defTypes.length ? view.defTypes : view.baseTypes);
   const style = { '--c1': c1, '--c2': c2 } as CSSProperties;
@@ -97,7 +99,7 @@ function CompactSide({ sideKey, side, view, data, dispatch, onOpen }: {
   }
   const live = side.live;
   const hp = live?.hpPercent ?? 100;
-  const itemIds = live?.item ? [live.item] : view.set.items;
+  const itemIds = live?.item ? [live.item] : fair && sideKey === 'them' ? [] : view.set.items;
   const abilities = live && view.activeAbility ? [view.activeAbility] : view.possibleAbilities;
   const setTera = (t: TeraType) => dispatch({ type: 'setTera', side: sideKey, tera: side.tera === t ? null : t });
   return (
@@ -133,11 +135,11 @@ function CompactSide({ sideKey, side, view, data, dispatch, onOpen }: {
         </div>
       )}
       {view.stats && (
-        <div className="x-stats" aria-label={`Stats au niveau ${view.set.level}`}>
+        <div className="x-stats" aria-label={fair ? 'Stats de base' : `Stats au niveau ${view.set.level}`}>
           {STAT_KEYS.map((k) => (
-            <span key={k} className={`x-stat${k === 'spe' ? ' spe' : ''}`} title={`${STAT_SHORT[k]} de base : ${p.baseStats[k]}`}>
+            <span key={k} className={`x-stat${k === 'spe' ? ' spe' : ''}`} title={fair ? `${STAT_SHORT[k]} de base` : `${STAT_SHORT[k]} de base : ${p.baseStats[k]}`}>
               <span className="x-stat-k">{STAT_SHORT[k]}</span>
-              <b>{view.stats![k]}</b>
+              <b>{fair ? p.baseStats[k] : view.stats![k]}</b>
               <i style={{ width: `${Math.min(100, (p.baseStats[k] / 180) * 100)}%` }} />
             </span>
           ))}
@@ -516,19 +518,19 @@ export function ExtensionLayout({ data, state, view, feed, index, dispatch, onOp
       </header>
 
       <div className="x-sides">
-        <CompactSide sideKey="me" side={state.me} view={view.me} data={data} dispatch={dispatch} onOpen={onOpen} />
-        <CompactSide sideKey="them" side={state.them} view={view.them} data={data} dispatch={dispatch} onOpen={onOpen} />
+        <CompactSide sideKey="me" side={state.me} view={view.me} data={data} dispatch={dispatch} onOpen={onOpen} fair={fair} />
+        <CompactSide sideKey="them" side={state.them} view={view.them} data={data} dispatch={dispatch} onOpen={onOpen} fair={fair} />
       </div>
 
       {!fair && team && team.length > 0 && (
         <TeamBar data={data} team={team} themName={themName} activeAssess={assess} switcher={switcher} />
       )}
 
-      <MatchupVerdict a={assess} meName={meName} themName={themName} />
+      {!fair && <MatchupVerdict a={assess} meName={meName} themName={themName} />}
 
       {speed && (
         <div className={`x-speed ${speed.result}`} role="status" aria-label={verdict ?? undefined}>
-          <b>⚡ {verdict}</b> <span>({speed.mine} contre {speed.theirs})</span>
+          <b>⚡ {verdict}</b> {!fair && <span>({speed.mine} contre {speed.theirs})</span>}
           {speed.notes.map((n) => <small key={n}>{n}</small>)}
         </div>
       )}
